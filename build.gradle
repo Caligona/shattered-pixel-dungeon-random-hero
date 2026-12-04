@@ -4,29 +4,29 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.5.2'
+        classpath 'com.android.tools.build:gradle:9.3.3'
     }
 }
 
 allprojects {
 
     ext {
-        appName = 'Shattered Pixel Dungeon With Random Hero'
+        appName = 'Random Shattered Pixel Dungeon'
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeonwithrandomhero'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 923
-        appVersionName = '4.0.2-random'
+        appVersionCode = 932
+        appVersionName = '4.0.3-random'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 36   //Android 15
+        appAndroidCompileSDK = 37   //Android 16
         appAndroidMinSDK = 21       //Android 5.0
-        appAndroidTargetSDK = 36    //Android 15
+        appAndroidTargetSDK = 37    //Android 16
 
-        gdxVersion = '1.14.0'
+        gdxVersion = '1.14.2'
         gdxControllersVersion = '2.2.4'
-        robovmVersion = '2.3.24'
+        robovmVersion = '2.3.26'
     }
     version = appVersionName
 
