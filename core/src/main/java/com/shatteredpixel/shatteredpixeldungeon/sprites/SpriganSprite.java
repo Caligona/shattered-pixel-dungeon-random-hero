@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.watabou.noosa.TextureFilm;
-import com.watabou.noosa.tweeners.Tweener;
 
 public class SpriganSprite extends MobSprite {
 	
@@ -37,7 +36,7 @@ public class SpriganSprite extends MobSprite {
 		idle = new Animation( 2, true );
 		idle.frames( frames, 48, 48, 48, 49 );
 		
-		run = new Animation( 10, true );
+		run = new Animation( 10, false );
 		run.frames( frames, 54, 55, 56, 57, 58 );
 		
 		attack = new Animation( 15, false );
@@ -50,11 +49,15 @@ public class SpriganSprite extends MobSprite {
 	}
 
 	@Override
-	public void onComplete( Tweener tweener ) {
-		boolean finishedMoving = tweener == motion;
-		super.onComplete( tweener );
-		if (finishedMoving && !isMoving && curAnim == run) {
-			idle();
+	public void onComplete( Animation anim ) {
+		super.onComplete( anim );
+		if (anim == run && curAnim == run) {
+			if (isMoving) {
+				play( run, true );
+			} else {
+				idle();
+			}
 		}
 	}
+
 }

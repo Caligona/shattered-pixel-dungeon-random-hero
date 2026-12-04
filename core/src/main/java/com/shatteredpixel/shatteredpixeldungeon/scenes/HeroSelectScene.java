@@ -151,16 +151,7 @@ public class HeroSelectScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-
-				if (GamesInProgress.selectedClass == null) return;
-
-				Dungeon.hero = null;
-				Dungeon.daily = Dungeon.dailyReplay = false;
-				Dungeon.initSeed();
-				ActionIndicator.clearAction();
-				InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
-
-				Game.switchScene( InterlevelScene.class );
+				startRun();
 			}
 		};
 		startBtn.icon(Icons.get(Icons.ENTER));
@@ -399,6 +390,18 @@ public class HeroSelectScene extends PixelScene {
 
 		fadeIn();
 
+	}
+
+	private void startRun(){
+		if (GamesInProgress.selectedClass == null) return;
+
+		Dungeon.hero = null;
+		Dungeon.daily = Dungeon.dailyReplay = false;
+		Dungeon.initSeed();
+		ActionIndicator.clearAction();
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+
+		Game.switchScene( InterlevelScene.class );
 	}
 
 	private void updateOptionsColor(){
@@ -842,7 +845,9 @@ public class HeroSelectScene extends PixelScene {
 							} while (!randomCls.isUnlocked());
 							setSelectedHero(randomCls);
 							GamesInProgress.randomizedClass = true;
+							startRun();
 						}
+						
 					}
 				};
 				randomButton.leftJustify = true;
@@ -932,7 +937,6 @@ public class HeroSelectScene extends PixelScene {
 							}
 							SPDSettings.challenges(mask);
 							challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
-							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mask, false));
 						}
 
 						if (chkHero.checked()){
@@ -945,6 +949,7 @@ public class HeroSelectScene extends PixelScene {
 						} else {
 							setSelectedHero(GamesInProgress.selectedClass);
 						}
+						startRun();
 					}
 				};
 				btnConfirm.setRect(0, 64, 60, 16);

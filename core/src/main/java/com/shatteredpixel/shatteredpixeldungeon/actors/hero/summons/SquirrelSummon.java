@@ -224,6 +224,8 @@ public class SquirrelSummon extends DirectableAlly {
 			String desc = super.desc();
 			if (inStasis && squirrel != null) {
 				desc += "\n\n" + Messages.get(this, "desc_health", squirrel.HP, squirrel.HT);
+			} else {
+				desc += "\n\n" + Messages.get(this, "desc_time", turnsToCharge);
 			}
 			return desc;
 		}

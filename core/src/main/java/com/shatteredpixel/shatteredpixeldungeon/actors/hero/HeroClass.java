@@ -147,9 +147,6 @@ public enum HeroClass {
 
 		hero.FirstTalkRatKing = true;
 
-		//For testing
-		new TengusMask().collect();
-		//
 		new ScrollOfIdentify().identify();
 
 		switch (this) {

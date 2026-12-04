@@ -158,7 +158,7 @@ public class DruidAcorn extends Artifact {
 
 		Class<? extends SquirrelSummon> squirrelClass = hero.subClass == HeroSubClass.SYLVAN
 				? Spriggan.class
-				: hero.subClass == HeroSubClass.SHAMAN ? SpiritSquirrel.class : SquirrelSummon.class;
+				: hero.subClass == HeroSubClass.SHAMAN ? SpiritSquirrel.class : SpiritTurtle.class/* For Sprite Test SquirrelSummon.class*/;
 		ArrayList<Class<? extends SquirrelSummon>> summonOptions = new ArrayList<>();
 		summonOptions.add(squirrelClass);
 		if (hero.pointsInTalent(Talent.SPIRIT_SCAVENGER) > 0) {
