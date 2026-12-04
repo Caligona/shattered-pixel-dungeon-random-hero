@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -109,6 +110,7 @@ public class ShadowClone extends ArmorAbility {
 				ally = new ShadowAlly(hero.lvl);
 				ally.pos = Random.element(spawnPoints);
 				GameScene.add(ally);
+				Badges.validateDruidUnlock();
 
 				ShadowAlly.appear(ally, ally.pos);
 

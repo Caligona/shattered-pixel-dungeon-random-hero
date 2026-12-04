@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -95,6 +96,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 				if (target != null){
 					if (!target.isImmune(Enthralled.class)){
 						AllyBuff.affectAndLoot(target, curUser, Enthralled.class);
+						Badges.validateDruidUnlock();
 
 					} else {
 						Buff.affect( target, Charm.class, Charm.DURATION ).object = curUser.id();

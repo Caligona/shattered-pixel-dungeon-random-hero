@@ -197,7 +197,6 @@ public class Random {
 		return -1;
 	}
 	
-	@SuppressWarnings("unchecked")
 	//returns a key element from chances, the probability of each key is the weight value it maps to
 	public static <K> K chances( HashMap<K,Float> chances ) {
 		
@@ -245,7 +244,6 @@ public class Random {
 		return array[Int(max)];
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static<T> T element( Collection<? extends T> collection ) {
 		int size = collection.size();
 		return size > 0 ?

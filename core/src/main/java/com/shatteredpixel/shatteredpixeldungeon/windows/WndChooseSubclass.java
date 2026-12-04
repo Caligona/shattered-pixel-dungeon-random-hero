@@ -68,9 +68,15 @@ public class WndChooseSubclass extends Window {
 						super.onSelect(index);
 						if (index == 0){
 							WndChooseSubclass.this.hide();
-							HeroSubClass cls = Random.oneOf(hero.heroClass.subClasses());
-							tome.choose(cls);
-							GameScene.show(new WndInfoSubclass(hero.heroClass, cls));
+							if (hero.heroClass.subClasses()[0] == HeroSubClass.RANDOMSUB1){
+								HeroSubClass cls = Random.oneOf(Dungeon.OptionSubClass1, Dungeon.OptionSubClass2);
+								tome.choose(cls);
+								GameScene.show(new WndInfoSubclass(hero.heroClass, cls));
+							} else {
+								HeroSubClass cls = Random.oneOf(hero.heroClass.subClasses());
+								tome.choose(cls);
+								GameScene.show(new WndInfoSubclass(hero.heroClass, cls));
+							}
 						}
 					}
 				});
@@ -98,45 +104,86 @@ public class WndChooseSubclass extends Window {
 		add( message );
 
 		float pos = message.bottom() + 3*GAP;
-
-		for (HeroSubClass subCls : hero.heroClass.subClasses()){
-			RedButton btnCls = new RedButton( subCls.shortDesc(), 6 ) {
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndOptions(new HeroIcon(subCls),
-							Messages.titleCase(subCls.title()),
-							Messages.get(WndChooseSubclass.this, "are_you_sure"),
-							Messages.get(WndChooseSubclass.this, "yes"),
-							Messages.get(WndChooseSubclass.this, "no")){
-						@Override
-						protected void onSelect(int index) {
-							hide();
-							if (index == 0 && WndChooseSubclass.this.parent != null){
-								WndChooseSubclass.this.hide();
-								tome.choose( subCls );
-								Statistics.qualifiedForRandomVictoryBadge = false;
+		if (hero.heroClass.subClasses()[0] != HeroSubClass.RANDOMSUB1) {
+			for (HeroSubClass subCls : hero.heroClass.subClasses() ){
+				RedButton btnCls = new RedButton( subCls.shortDesc(), 6 ) {
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndOptions(new HeroIcon(subCls),
+								Messages.titleCase(subCls.title()),
+								Messages.get(WndChooseSubclass.this, "are_you_sure"),
+								Messages.get(WndChooseSubclass.this, "yes"),
+								Messages.get(WndChooseSubclass.this, "no")){
+							@Override
+							protected void onSelect(int index) {
+								hide();
+								if (index == 0 && WndChooseSubclass.this.parent != null){
+									WndChooseSubclass.this.hide();
+									tome.choose( subCls );
+									Statistics.qualifiedForRandomVictoryBadge = false;
+								}
 							}
-						}
-					});
-				}
-			};
-			btnCls.leftJustify = true;
-			btnCls.multiline = true;
-			btnCls.setSize(WIDTH-20, btnCls.reqHeight()+2);
-			btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+2);
-			add( btnCls );
+						});
+					}
+				};
+				btnCls.leftJustify = true;
+				btnCls.multiline = true;
+				btnCls.setSize(WIDTH-20, btnCls.reqHeight()+2);
+				btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+2);
+				add( btnCls );
 
-			IconButton clsInfo = new IconButton(Icons.get(Icons.INFO)){
-				@Override
-				protected void onClick() {
-					GameScene.show(new WndInfoSubclass(Dungeon.hero.heroClass, subCls));
-				}
-			};
-			clsInfo.setRect(WIDTH-20, btnCls.top() + (btnCls.height()-20)/2, 20, 20);
-			add(clsInfo);
+				IconButton clsInfo = new IconButton(Icons.get(Icons.INFO)){
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndInfoSubclass(Dungeon.hero.heroClass, subCls));
+					}
+				};
+				clsInfo.setRect(WIDTH-20, btnCls.top() + (btnCls.height()-20)/2, 20, 20);
+				add(clsInfo);
 
-			pos = btnCls.bottom() + GAP;
+				pos = btnCls.bottom() + GAP;
+			}
+		} else {
+			for (HeroSubClass subCls : new HeroSubClass[]{Dungeon.OptionSubClass1, Dungeon.OptionSubClass2}){
+				RedButton btnCls = new RedButton( subCls.shortDesc(), 6 ) {
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndOptions(new HeroIcon(subCls),
+								Messages.titleCase(subCls.title()),
+								Messages.get(WndChooseSubclass.this, "are_you_sure"),
+								Messages.get(WndChooseSubclass.this, "yes"),
+								Messages.get(WndChooseSubclass.this, "no")){
+							@Override
+							protected void onSelect(int index) {
+								hide();
+								if (index == 0 && WndChooseSubclass.this.parent != null){
+									WndChooseSubclass.this.hide();
+									tome.choose( subCls );
+									Statistics.qualifiedForRandomVictoryBadge = false;
+								}
+							}
+						});
+					}
+				};
+				btnCls.leftJustify = true;
+				btnCls.multiline = true;
+				btnCls.setSize(WIDTH-20, btnCls.reqHeight()+2);
+				btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+2);
+				add( btnCls );
+
+				IconButton clsInfo = new IconButton(Icons.get(Icons.INFO)){
+					@Override
+					protected void onClick() {
+						GameScene.show(new WndInfoSubclass(Dungeon.hero.heroClass, subCls));
+					}
+				};
+				clsInfo.setRect(WIDTH-20, btnCls.top() + (btnCls.height()-20)/2, 20, 20);
+				add(clsInfo);
+
+				pos = btnCls.bottom() + GAP;
+			}
 		}
+		
 
 		RedButton btnCancel = new RedButton( Messages.get(this, "cancel") ) {
 			@Override

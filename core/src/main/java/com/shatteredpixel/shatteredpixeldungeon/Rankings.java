@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
@@ -266,6 +267,17 @@ public enum Rankings {
 	public static final String CUSTOM_SEED	= "custom_seed";
 	public static final String DAILY	    = "daily";
 	public static final String DAILY_REPLAY	= "daily_replay";
+	private static final String TALENT1_1 = "talent1_1";
+	private static final String TALENT1_2 = "talent1_2";
+	private static final String TALENT1_3 = "talent1_3";
+	private static final String TALENT1_4 = "talent1_4";
+	private static final String TALENT2_1 = "talent2_1";
+	private static final String TALENT2_2 = "talent2_2";
+	private static final String TALENT2_3 = "talent2_3";
+	private static final String TALENT2_4 = "talent2_4";
+	private static final String TALENT2_5 = "talent2_5";
+	private static final String TALENT3_1 = "talent3_1";
+	private static final String TALENT3_2 = "talent3_2";
 
 	public void saveGameData(Record rec){
 		if (Dungeon.hero == null){
@@ -305,6 +317,18 @@ public enum Rankings {
 		}
 
 		rec.gameData.put( HERO, Dungeon.hero );
+		
+		rec.gameData.put( TALENT1_1, Dungeon.talentT1_1);
+		rec.gameData.put( TALENT1_2, Dungeon.talentT1_2);
+		rec.gameData.put( TALENT1_3, Dungeon.talentT1_3);
+		rec.gameData.put( TALENT1_4, Dungeon.talentT1_4);
+		rec.gameData.put( TALENT2_1, Dungeon.talentT2_1);
+		rec.gameData.put( TALENT2_2, Dungeon.talentT2_2);
+		rec.gameData.put( TALENT2_3, Dungeon.talentT2_3);
+		rec.gameData.put( TALENT2_4, Dungeon.talentT2_4);
+		rec.gameData.put( TALENT2_5, Dungeon.talentT2_5);
+		rec.gameData.put( TALENT3_1, Dungeon.talentT3_1);
+		rec.gameData.put( TALENT3_2, Dungeon.talentT3_2);
 
 		//save stats
 		Bundle stats = new Bundle();
@@ -361,9 +385,21 @@ public enum Rankings {
 
 		Badges.loadLocal(data.getBundle(BADGES));
 
+		Dungeon.talentT1_1 = (Talent)data.getEnum(TALENT1_1, Talent.class);
+		Dungeon.talentT1_2 = (Talent)data.getEnum(TALENT1_2, Talent.class);
+		Dungeon.talentT1_3 = (Talent)data.getEnum(TALENT1_3, Talent.class);
+		Dungeon.talentT1_4 = (Talent)data.getEnum(TALENT1_4, Talent.class);
+		Dungeon.talentT2_1 = (Talent)data.getEnum(TALENT2_1, Talent.class);
+		Dungeon.talentT2_2 = (Talent)data.getEnum(TALENT2_2, Talent.class);
+		Dungeon.talentT2_3 = (Talent)data.getEnum(TALENT2_3, Talent.class);
+		Dungeon.talentT2_4 = (Talent)data.getEnum(TALENT2_4, Talent.class);
+		Dungeon.talentT2_5 = (Talent)data.getEnum(TALENT2_5, Talent.class);
+		Dungeon.talentT3_1 = (Talent)data.getEnum(TALENT3_1, Talent.class);
+		Dungeon.talentT3_2 = (Talent)data.getEnum(TALENT3_2, Talent.class);
+
 		Dungeon.hero = (Hero)data.get(HERO);
 		Dungeon.hero.belongings.identify();
-
+		
 		Statistics.restoreFromBundle(data.getBundle(STATS));
 		
 		Dungeon.challenges = data.getInt(CHALLENGES);

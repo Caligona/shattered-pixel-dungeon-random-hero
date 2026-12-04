@@ -50,6 +50,9 @@ public class HeroIcon extends Image {
 	public static final int MONK        = 9;
 	public static final int PRIEST      = 10;
 	public static final int PALADIN     = 11;
+	public static final int RANDOMSUB1  = 12;
+	public static final int SHAMAN      = 14;
+	public static final int SYLVAN      = 15;
 
 	//abilities
 	public static final int HEROIC_LEAP     = 16;
@@ -71,6 +74,10 @@ public class HeroIcon extends Image {
 	public static final int TRINITY         = 32;
 	public static final int POWER_OF_MANY   = 33;
 	public static final int RATMOGRIFY      = 34;
+	public static final int RAT_KINGS_SOLSTICE = 36;
+	public static final int ARTIC_BLAST     = 37;
+	public static final int AUTUMNAL_BLIGHT = 38;
+	public static final int SPRING_BLOSSOM  = 39;
 
 	//cleric spells
 	public static final int GUIDING_LIGHT   = 40;

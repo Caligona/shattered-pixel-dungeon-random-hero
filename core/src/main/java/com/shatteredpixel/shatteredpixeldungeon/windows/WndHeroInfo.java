@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -75,6 +76,12 @@ public class WndHeroInfo extends WndTabbed {
 				break;
 			case CLERIC:
 				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME, null);
+				break;
+			case DRUID:
+				tabIcon = new ItemSprite(ItemSpriteSheet.ARTIFACT_ACORN, null);
+				break;
+			case RANDOM:
+				tabIcon = new ItemSprite(ItemSpriteSheet.SOMETHING, null);
 				break;
 		}
 
@@ -207,6 +214,18 @@ public class WndHeroInfo extends WndTabbed {
 							new ItemSprite(ItemSpriteSheet.CUDGEL),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
+				case DRUID:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.ARTIFACT_ACORN),
+							Icons.GRASS.get(),
+							new ItemSprite(ItemSpriteSheet.WALKING_STICK),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
+				case RANDOM:
+					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.WEAPON_HOLDER),
+							Icons.TALENT.get(),
+							new ItemSprite(ItemSpriteSheet.WATERSKIN),
+							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
+					break;
 			}
 			for (Image im : icons) {
 				add(im);
@@ -292,17 +311,23 @@ public class WndHeroInfo extends WndTabbed {
 			add(message);
 
 			HeroSubClass[] subClasses = cls.subClasses();
+			final HeroSubClass[] availableSubClasses;
+			if (subClasses[0] == HeroSubClass.RANDOMSUB1 && Dungeon.hero != null && Dungeon.hero.subClass != HeroSubClass.NONE) {
+				availableSubClasses = new HeroSubClass[]{Dungeon.OptionSubClass1, Dungeon.OptionSubClass2};
+			} else {
+				availableSubClasses = subClasses;
+			}
 
-			subClsDescs = new RenderedTextBlock[subClasses.length];
-			subClsInfos = new IconButton[subClasses.length];
+			subClsDescs = new RenderedTextBlock[availableSubClasses.length];
+			subClsInfos = new IconButton[availableSubClasses.length];
 
-			for (int i = 0; i < subClasses.length; i++){
-				subClsDescs[i] = PixelScene.renderTextBlock(subClasses[i].shortDesc(), 6);
+			for (int i = 0; i < availableSubClasses.length; i++){
+				subClsDescs[i] = PixelScene.renderTextBlock(availableSubClasses[i].shortDesc(), 6);
 				int finalI = i;
 				subClsInfos[i] = new IconButton( Icons.get(Icons.INFO) ){
 					@Override
 					protected void onClick() {
-						Game.scene().addToFront(new WndInfoSubclass(cls, subClasses[finalI]));
+						Game.scene().addToFront(new WndInfoSubclass(cls, availableSubClasses[finalI]));
 					}
 				};
 				add(subClsDescs[i]);
@@ -351,7 +376,7 @@ public class WndHeroInfo extends WndTabbed {
 			message = PixelScene.renderTextBlock(Messages.get(WndHeroInfo.class, "abilities_msg"), 6);
 			add(message);
 
-			ArmorAbility[] abilities = cls.armorAbilities();
+			ArmorAbility[] abilities = cls.armorAbilities(false);
 
 			abilityDescs = new RenderedTextBlock[abilities.length];
 			abilityInfos = new IconButton[abilities.length];

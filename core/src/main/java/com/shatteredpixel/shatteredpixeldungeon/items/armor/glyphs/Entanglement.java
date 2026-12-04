@@ -40,21 +40,25 @@ public class Entanglement extends Glyph {
 	
 	@Override
 	public int proc(Armor armor, Char attacker, final Char defender, final int damage ) {
-
 		final int level = Math.max( 0, armor.buffedLvl() );
-		float procChance = 1/4f * procChanceMultiplier(defender);
-
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			Buff.affect( defender, Earthroot.Armor.class ).level( Math.round((5 + 2 * level)*powerMulti) );
-			CellEmitter.bottom( defender.pos ).start( EarthParticle.FACTORY, 0.05f, 8 );
-			if (defender == Dungeon.hero) PixelScene.shake( 1, 0.4f );
-			
-		}
+		applyTo(defender, level, procChanceMultiplier(defender));
 
 		return damage;
+	}
+
+	public static void applyTo(Char defender) {
+		applyTo(defender, 0, Armor.Glyph.genericProcChanceMultiplier(defender));
+	}
+
+	private static void applyTo(Char defender, int level, float procChanceMultiplier) {
+		float procChance = 1/4f * procChanceMultiplier;
+			
+		if (Random.Float() < procChance) {
+			float powerMulti = Math.max(1f, procChance);
+			Buff.affect(defender, Earthroot.Armor.class).level(Math.round((5 + 2 * level) * powerMulti));
+			CellEmitter.bottom(defender.pos).start(EarthParticle.FACTORY, 0.05f, 8);
+			if (defender == Dungeon.hero) PixelScene.shake(1, 0.4f);
+		}
 	}
 
 	@Override

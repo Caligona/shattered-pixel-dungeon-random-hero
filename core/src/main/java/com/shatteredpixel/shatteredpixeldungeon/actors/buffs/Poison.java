@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PoisonParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -58,13 +59,20 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 	
 	public void set( float duration ) {
-		this.left = Math.max(duration, left);
+		this.left = Math.max(duration * durationMultiplier(), left);
 		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 
 	public void extend( float duration ) {
-		this.left += duration;
+		this.left += duration * durationMultiplier();
 		if (target != null) target.needsIncomingDOTUpdate = true;
+	}
+
+	private float durationMultiplier() {
+		if (target instanceof Hero && ((Hero)target).hasTalent(Talent.WILD_RESILIENCE)) {
+			return 1f - 0.1f * ((Hero)target).pointsInTalent(Talent.WILD_RESILIENCE);
+		}
+		return 1f;
 	}
 
 	public void delay( float turns ){
@@ -123,6 +131,20 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 			
 		}
 		
+		return true;
+	}
+
+	@Override
+	public boolean actInStasis() {
+		if (target.isAlive()) {
+			spend(TICK);
+			if ((left -= TICK) <= 0) {
+				detach();
+			}
+		} else {
+			detach();
+		}
+		target.needsIncomingDOTUpdate = true;
 		return true;
 	}
 

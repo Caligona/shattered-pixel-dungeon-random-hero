@@ -250,7 +250,6 @@ public class Belongings implements Iterable<Item> {
 		return result;
 	}
 	
-	@SuppressWarnings("unchecked")
 	public<T extends Item> T getItem( Class<T> itemClass ) {
 
 		boolean lostInvent = lostInventory();

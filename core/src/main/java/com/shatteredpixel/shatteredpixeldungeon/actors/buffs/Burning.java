@@ -186,6 +186,17 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 
 	@Override
+	public boolean actInStasis() {
+		spend(TICK);
+		left -= TICK;
+		if (left <= 0) {
+			detach();
+		}
+		target.needsIncomingDOTUpdate = true;
+		return true;
+	}
+
+	@Override
 	public void detach() {
 		target.needsIncomingDOTUpdate = true;
 		super.detach();

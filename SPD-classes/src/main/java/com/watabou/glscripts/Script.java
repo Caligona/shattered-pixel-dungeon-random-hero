@@ -35,7 +35,6 @@ public class Script extends Program {
 	private static Script curScript = null;
 	private static Class<? extends Script> curScriptClass = null;
 	
-	@SuppressWarnings("unchecked")
 	public synchronized static<T extends Script> T use( Class<T> c ) {
 
 		if (c != curScriptClass) {

@@ -103,6 +103,16 @@ public class Paralysis extends FlavourBuff {
 			spend(TICK);
 			return true;
 		}
+
+		@Override
+		public boolean actInStasis() {
+			if (target.buff(Paralysis.class) == null) {
+				damage -= Math.ceil(damage / 10f);
+				if (damage <= 0) detach();
+			}
+			spend(TICK);
+			return true;
+		}
 		
 		private static final String DAMAGE = "damage";
 		

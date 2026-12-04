@@ -211,24 +211,26 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			Set<Talent> curTalentsAtTier = Dungeon.hero.talents.get(tier-1).keySet();
 
 			for (HeroClass cls : HeroClass.values()){
+				if (cls != HeroClass.RANDOM) {
 
-				ArrayList<LinkedHashMap<Talent, Integer>> clsTalents = new ArrayList<>();
-				Talent.initClassTalents(cls, clsTalents);
+					ArrayList<LinkedHashMap<Talent, Integer>> clsTalents = new ArrayList<>();
+					Talent.initClassTalents(cls, clsTalents);
 
-				Set<Talent> clsTalentsAtTier = clsTalents.get(tier-1).keySet();
-				boolean replacingIsInSet = false;
-				for (Talent talent : clsTalentsAtTier.toArray(new Talent[0])){
-					if (talent == replacing){
-						replacingIsInSet = true;
-						break;
-					} else {
-						if (curTalentsAtTier.contains(talent)){
-							clsTalentsAtTier.remove(talent);
+					Set<Talent> clsTalentsAtTier = clsTalents.get(tier-1).keySet();
+					boolean replacingIsInSet = false;
+					for (Talent talent : clsTalentsAtTier.toArray(new Talent[0])){
+						if (talent == replacing){
+							replacingIsInSet = true;
+							break;
+						} else {
+							if (curTalentsAtTier.contains(talent)){
+								clsTalentsAtTier.remove(talent);
+							}
 						}
 					}
-				}
-				if (!replacingIsInSet && !clsTalentsAtTier.isEmpty()) {
-					options.put(Random.element(clsTalentsAtTier), Dungeon.hero.pointsInTalent(replacing));
+					if (!replacingIsInSet && !clsTalentsAtTier.isEmpty()) {
+						options.put(Random.element(clsTalentsAtTier), Dungeon.hero.pointsInTalent(replacing));
+					}
 				}
 			}
 

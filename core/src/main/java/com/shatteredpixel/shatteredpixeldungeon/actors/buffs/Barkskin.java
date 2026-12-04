@@ -54,6 +54,15 @@ public class Barkskin extends Buff {
 		
 		return true;
 	}
+
+	@Override
+	public boolean actInStasis() {
+		spend(interval);
+		if (--level <= 0) {
+			detach();
+		}
+		return true;
+	}
 	
 	public int level() {
 		return level;

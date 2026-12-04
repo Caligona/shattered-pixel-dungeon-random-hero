@@ -23,10 +23,12 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
@@ -343,6 +345,20 @@ public class StartScene extends PixelScene {
 			if (newGame) {
 				GamesInProgress.selectedClass = null;
 				GamesInProgress.curSlot = slot;
+				
+				if (Dungeon.talentT1_1 != Talent.UNKNOWN) {
+					Dungeon.talentT1_1 = Talent.UNKNOWN;
+					Dungeon.talentT1_2 = Talent.UNKNOWN;
+					Dungeon.talentT1_3 = Talent.UNKNOWN;
+					Dungeon.talentT1_4 = Talent.UNKNOWN;
+					Dungeon.talentT2_1 = Talent.UNKNOWN;
+					Dungeon.talentT2_2 = Talent.UNKNOWN;
+					Dungeon.talentT2_3 = Talent.UNKNOWN;
+					Dungeon.talentT2_4 = Talent.UNKNOWN;
+					Dungeon.talentT2_5 = Talent.UNKNOWN;
+					Dungeon.talentT3_1 = Talent.UNKNOWN;
+					Dungeon.talentT3_2 = Talent.UNKNOWN;
+				}
 				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 			} else {
 				ShatteredPixelDungeon.scene().add( new WndGameInProgress(slot));

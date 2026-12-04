@@ -59,7 +59,7 @@ public class HighGrass {
 		Char ch = Actor.findChar(pos);
 		
 		if (level.map[pos] == Terrain.FURROWED_GRASS){
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
+			if (ch instanceof Hero && (((Hero) ch).heroClass == HeroClass.HUNTRESS || ((Hero) ch).heroClass == HeroClass.DRUID || ((Hero) ch).doNotTrampleGrass)){
 				//Do nothing
 				freezeTrample = true;
 			} else {
@@ -67,7 +67,7 @@ public class HighGrass {
 			}
 			
 		} else {
-			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
+			if (ch instanceof Hero && (((Hero) ch).heroClass == HeroClass.HUNTRESS || ((Hero) ch).heroClass == HeroClass.DRUID || ((Hero) ch).doNotTrampleGrass)){
 				if(((Hero) ch).hasTalent(Talent.BARKSKIN)){
 					Barkskin.conditionallyAppend(ch, (((Hero) ch).lvl* ((Hero) ch).pointsInTalent(Talent.BARKSKIN))/3, 1 );
 				}
@@ -130,6 +130,10 @@ public class HighGrass {
 
 				// absolute max drop rate is ~1/6.5 with footwear of nature, ~1/18 without
 				lootChance *= PetrifiedSeed.grassLootMultiplier();
+
+				if( ch instanceof Hero && ((Hero) ch).hasTalent(Talent.BOUNTYFULL_STEPS)){
+					lootChance *= 1f + .25f*((Hero) ch).pointsInTalent(Talent.BOUNTYFULL_STEPS);
+				}
 
 				//vault level spawns significantly fewer seeds from grass
 				if (Dungeon.level instanceof VaultLevel){

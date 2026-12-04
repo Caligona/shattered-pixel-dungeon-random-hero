@@ -479,6 +479,10 @@ public enum Icons {
 				return new ItemSprite(ItemSpriteSheet.RAPIER);
 			case CLERIC:
 				return new ItemSprite(ItemSpriteSheet.ARTIFACT_TOME);
+			case DRUID:
+				return new ItemSprite(ItemSpriteSheet.ARTIFACT_ACORN);
+			case RANDOM:
+				return new ItemSprite(ItemSpriteSheet.SOMETHING);
 			default:
 				return null;
 		}

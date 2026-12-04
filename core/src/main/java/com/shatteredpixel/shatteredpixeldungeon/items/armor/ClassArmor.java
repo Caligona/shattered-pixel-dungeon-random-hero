@@ -118,6 +118,11 @@ abstract public class ClassArmor extends Armor {
 			case CLERIC:
 				classArmor = new ClericArmor();
 				break;
+			case DRUID:
+				classArmor = new DruidArmor();
+				break;
+			case RANDOM:
+				classArmor = new HuntressArmor();
 		}
 		
 		classArmor.level(armor.trueLevel());

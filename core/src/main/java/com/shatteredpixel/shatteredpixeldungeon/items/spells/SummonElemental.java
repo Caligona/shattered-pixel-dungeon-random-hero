@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -112,6 +113,7 @@ public class SummonElemental extends Spell {
 
 			Elemental elemental = Reflection.newInstance(summonClass);
 			GameScene.add( elemental );
+			Badges.validateDruidUnlock();
 			Buff.affect(elemental, InvisAlly.class);
 			elemental.setSummonedALly();
 			elemental.HP = elemental.HT;

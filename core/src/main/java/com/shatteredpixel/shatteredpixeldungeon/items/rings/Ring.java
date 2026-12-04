@@ -76,7 +76,6 @@ public class Ring extends KindofMisc {
 	//rings cannot be 'used' like other equipment, so they ID purely based on exp
 	private float levelsToID = 1;
 	
-	@SuppressWarnings("unchecked")
 	public static void initGems() {
 		handler = new ItemStatusHandler<>( (Class<? extends Ring>[])Generator.Category.RING.classes, gems );
 	}
@@ -93,7 +92,6 @@ public class Ring extends KindofMisc {
 		handler.saveSelectively( bundle, items );
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static void restore( Bundle bundle ) {
 		handler = new ItemStatusHandler<>( (Class<? extends Ring>[])Generator.Category.RING.classes, gems, bundle );
 	}

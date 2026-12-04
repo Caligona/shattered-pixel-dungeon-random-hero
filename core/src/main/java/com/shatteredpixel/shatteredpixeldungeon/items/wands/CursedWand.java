@@ -1075,6 +1075,7 @@ public class CursedWand {
 			//mimic is enthralled, but also contains no extra reward, if positive only
 			if (positiveOnly){
 				Buff.affect(mimic, ScrollOfSirensSong.Enthralled.class);
+				Badges.validateDruidUnlock();
 			} else {
 				Item reward;
 				do {

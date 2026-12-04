@@ -26,12 +26,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.druid.RatKingsSolstice;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatKingSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
@@ -122,6 +125,9 @@ public class RatKing extends NPC {
 		}
 
 		KingsCrown crown = Dungeon.hero.belongings.getItem(KingsCrown.class);
+		boolean heroclass = (Dungeon.hero.heroClass == HeroClass.DRUID);
+		boolean hasAcorn = Dungeon.hero.hasDruidAcorn;
+		
 		if (state == SLEEPING) {
 			notice();
 			yell( Messages.get(this, "not_sleeping") );
@@ -129,7 +135,37 @@ public class RatKing extends NPC {
 		} else if (crown != null){
 			if (Dungeon.hero.belongings.armor() == null){
 				yell( Messages.get(RatKing.class, "crown_clothes") );
-			} else {
+			} else if (heroclass) {
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						GameScene.show(new WndOptions(
+								sprite(),
+								Messages.titleCase(name()),
+								Messages.get(RatKing.class, "crown_desc"),
+								Messages.get(RatKing.class, "crown_yes"),
+								Messages.get(RatKing.class, "crown_info"),
+								Messages.get(RatKing.class, "crown_no")
+						){
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0){
+									crown.upgradeArmor(Dungeon.hero, Dungeon.hero.belongings.armor(), new RatKingsSolstice());
+									Statistics.qualifiedForRandomVictoryBadge = false;
+									((RatKingSprite)sprite).resetAnims();
+									Badges.validateSummer();
+									GLog.p(Messages.get(RatKing.class, "crown_thankyou"));
+								} else if (index == 1) {
+									GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass, new RatKingsSolstice()));
+								} else {
+									GLog.p(Messages.get(RatKing.class, "crown_fine"));
+								}
+							}
+						});
+					}
+				});
+
+			}else {
 				Badges.validateRatmogrify();
 				Game.runOnRenderThread(new Callback() {
 					@Override
@@ -148,7 +184,10 @@ public class RatKing extends NPC {
 									crown.upgradeArmor(Dungeon.hero, Dungeon.hero.belongings.armor(), new Ratmogrify());
 									Statistics.qualifiedForRandomVictoryBadge = false;
 									((RatKingSprite)sprite).resetAnims();
-									yell(Messages.get(RatKing.class, "crown_thankyou"));
+									yell(Messages.get(RatKing.class, "crown_thankyou"));				
+									if (hasAcorn) {
+										yell(Messages.get(RatKing.class, "crown_thief"));
+									}
 								} else if (index == 1) {
 									GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass, new Ratmogrify()));
 								} else {
@@ -161,8 +200,23 @@ public class RatKing extends NPC {
 			}
 		} else if (Dungeon.hero.armorAbility instanceof Ratmogrify) {
 			yell( Messages.get(RatKing.class, "crown_after") );
+		} else if (Dungeon.hero.armorAbility instanceof RatKingsSolstice) {
+			GLog.p(Messages.get(RatKing.class, "crown_after"));
 		} else {
-			yell( Messages.get(this, "what_is_it") );
+			if (heroclass && Dungeon.hero.FirstTalkRatKing) {
+				GLog.p(Messages.get(this, "druid"));
+				Dungeon.hero.FirstTalkRatKing = false;
+			} else if (hasAcorn && Dungeon.hero.FirstTalkRatKing) {
+				yell( Messages.get(this, "how_acorn") );
+				Dungeon.hero.FirstTalkRatKing = false;
+			} else if (heroclass) {
+				GLog.p(Messages.get(this, "what_is_it"));
+			} else if (hasAcorn) {
+				yell(Messages.get(this, "what_is_it_thief"));
+			} else {
+				yell( Messages.get(this, "what_is_it") );
+			}
+			
 		}
 		return true;
 	}

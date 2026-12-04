@@ -107,6 +107,7 @@ public class Skeleton extends Mob {
 						damage = Math.max(damage, 0);
 					} else if (ch == Dungeon.hero
 							&& Dungeon.hero.heroClass != HeroClass.CLERIC
+							&& !Dungeon.hero.hasSacredBook
 							&& Dungeon.hero.hasTalent(Talent.SHIELD_OF_LIGHT)
 							&& TargetHealthIndicator.instance.target() == this) {
 						//33/50%

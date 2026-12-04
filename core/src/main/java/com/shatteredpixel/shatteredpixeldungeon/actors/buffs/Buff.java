@@ -90,6 +90,15 @@ public class Buff extends Actor {
 		diactivate();
 		return true;
 	}
+
+	/**
+	 * Advances this buff while its target is in stasis without applying its normal effects.
+	 * Buffs with their own duration state should override this to advance that state.
+	 */
+	public boolean actInStasis() {
+		spend(TICK);
+		return true;
+	}
 	
 	public int icon() {
 		return BuffIndicator.NONE;

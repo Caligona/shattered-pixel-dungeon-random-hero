@@ -63,7 +63,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PotionEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
@@ -80,6 +82,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.Challenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.druid.AutumnalBlight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.DeathMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Endure;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.AuraOfProtection;
@@ -227,6 +230,10 @@ public abstract class Char extends Actor {
 
 	public String name(){
 		return Messages.get(this, "name");
+	}
+
+	public boolean isInStasis() {
+		return false;
 	}
 
 	public boolean canInteract(Char c){
@@ -651,7 +658,7 @@ public abstract class Char extends Actor {
 			acuRoll *= buff.evasionAndAccuracyFactor();
 		}
 		acuRoll *= AscensionChallenge.statModifier(attacker);
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+		if ((Dungeon.hero.heroClass != HeroClass.CLERIC || !Dungeon.hero.hasSacredBook)
 				&& Dungeon.hero.hasTalent(Talent.BLESS)
 				&& attacker.alignment == Alignment.ALLY){
 			// + 3%/5%
@@ -667,7 +674,7 @@ public abstract class Char extends Actor {
 			defRoll *= buff.evasionAndAccuracyFactor();
 		}
 		defRoll *= AscensionChallenge.statModifier(defender);
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+		if ((Dungeon.hero.heroClass != HeroClass.CLERIC || !Dungeon.hero.hasSacredBook)
 				&& Dungeon.hero.hasTalent(Talent.BLESS)
 				&& defender.alignment == Alignment.ALLY){
 			// + 3%/5%
@@ -717,6 +724,15 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			buff.onAttackProc( enemy );
 		}
+		AutumnalBlight.BlightBuff blight = buff(AutumnalBlight.BlightBuff.class);
+		if (blight != null) {
+			blight.proc(enemy);
+		}
+		PotionEmpower empower = Dungeon.hero == null ? null : Dungeon.hero.buff(PotionEmpower.class);
+		if (empower != null && this.alignment == Alignment.ALLY){
+			damage += 4;
+			empower.use();
+		}
 		return damage;
 	}
 	
@@ -733,7 +749,7 @@ public abstract class Char extends Actor {
 			damage -= Random.NormalIntRange(min, 2*min);
 			damage = Math.max(damage, 0);
 		} else if (this == Dungeon.hero
-				&& Dungeon.hero.heroClass != HeroClass.CLERIC
+				&& (Dungeon.hero.heroClass != HeroClass.CLERIC && !Dungeon.hero.hasSacredBook)
 				&& Dungeon.hero.hasTalent(Talent.SHIELD_OF_LIGHT)
 				&& TargetHealthIndicator.instance.target() == enemy){
 			//33/50%
@@ -1185,7 +1201,6 @@ public abstract class Char extends Actor {
 		return new LinkedHashSet<>(buffs);
 	}
 	
-	@SuppressWarnings("unchecked")
 	//returns all buffs assignable from the given buff class
 	public synchronized <T extends Buff> HashSet<T> buffs( Class<T> c ) {
 		HashSet<T> filtered = new HashSet<>();
@@ -1197,7 +1212,6 @@ public abstract class Char extends Actor {
 		return filtered;
 	}
 
-	@SuppressWarnings("unchecked")
 	//returns an instance of the specific buff class, if it exists. Not just assignable
 	public synchronized  <T extends Buff> T buff( Class<T> c ) {
 		for (Buff b : buffs) {
@@ -1371,6 +1385,9 @@ public abstract class Char extends Actor {
 			if (c.isAssignableFrom(effect)){
 				result *= 0.5f;
 			}
+		}
+		if (this instanceof Hero && effect == Roots.class && ((Hero)this).hasTalent(Talent.WILD_RESILIENCE)){
+			result *= 1f - 0.1f * ((Hero)this).pointsInTalent(Talent.WILD_RESILIENCE);
 		}
 		return result * RingOfElements.resist(this, effect);
 	}

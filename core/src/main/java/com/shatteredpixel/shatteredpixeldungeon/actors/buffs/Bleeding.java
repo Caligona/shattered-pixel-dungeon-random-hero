@@ -145,6 +145,21 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	}
 
 	@Override
+	public boolean actInStasis() {
+		if (target.isAlive()) {
+			spend(TICK);
+			level = Random.NormalFloat(level / 2f, level);
+			if (Math.round(level) <= 0) {
+				detach();
+			}
+			target.needsIncomingDOTUpdate = true;
+		} else {
+			detach();
+		}
+		return true;
+	}
+
+	@Override
 	public void detach() {
 		target.needsIncomingDOTUpdate = true;
 		super.detach();

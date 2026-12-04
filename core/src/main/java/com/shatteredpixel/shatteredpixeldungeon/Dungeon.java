@@ -33,7 +33,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineSense;
@@ -184,6 +186,24 @@ public class Dungeon {
 
 	public static Hero hero;
 	public static Level level;
+	
+	public static HeroSubClass OptionSubClass1;
+	public static HeroSubClass OptionSubClass2;
+	
+	public static Talent talentT1_1 = Talent.UNKNOWN;
+	public static Talent talentT1_2 = Talent.UNKNOWN;
+	public static Talent talentT1_3 = Talent.UNKNOWN;
+	public static Talent talentT1_4 = Talent.UNKNOWN;
+
+	public static Talent talentT2_1 = Talent.UNKNOWN;
+	public static Talent talentT2_2 = Talent.UNKNOWN;
+	public static Talent talentT2_3 = Talent.UNKNOWN;
+	public static Talent talentT2_4 = Talent.UNKNOWN;
+	public static Talent talentT2_5 = Talent.UNKNOWN;
+	
+	public static Talent talentT3_1 = Talent.UNKNOWN;
+	public static Talent talentT3_2 = Talent.UNKNOWN;
+	
 
 	public static QuickSlot quickslot = new QuickSlot();
 	
@@ -462,7 +482,6 @@ public class Dungeon {
 	}
 	
 	public static void switchLevel( final Level level, int pos ) {
-
 		//Position of -2 specifically means trying to place the hero the exit
 		if (pos == -2){
 			LevelTransition t = level.getTransition(LevelTransition.Type.REGULAR_EXIT);
@@ -620,6 +639,35 @@ public class Dungeon {
 	private static final String CHAPTERS	= "chapters";
 	private static final String QUESTS		= "quests";
 	private static final String BADGES		= "badges";
+
+	private static final String OPTIONSSUBCLASS1 = "options_subclass_1";
+	private static final String OPTIONSSUBCLASS2 = "options_subclass_2";
+
+	private static final String OPTIONSARMORABILITY1 = "options_armor_ability_1";
+	private static final String OPTIONSARMORABILITY2 = "options_armor_ability_2";
+	private static final String OPTIONSARMORABILITY3 = "options_armor_ability_3";
+
+	private static final String HAS_BROKEN_SEAL	= "broken_seal";
+	private static final String HAS_MAGE_STAFF	= "mage_staff";
+	private static final String HAS_SHADOW_CLOAK	= "shadow_cloak";
+	private static final String HAS_SPIRIT_BOW	= "spirit_bow";
+	private static final String HAS_WEAPON_ABILITY	= "weapon_ability";
+	private static final String HAS_SACRED_BOOK	= "sacred_book";
+	private static final String HAS_DRUID_ACORN = "druid_acorn";
+	private static final String CAN_WIDE_SEARCH = "can_wide_search";
+	private static final String DO_NOT_TRAMPLE_GRASS = "druid_acorn";
+	private static final String FIRST_TALK_RAT_KING	= "firsttalkratking";
+	private static final String TALENT1_1 = "talent1_1";
+	private static final String TALENT1_2 = "talent1_2";
+	private static final String TALENT1_3 = "talent1_3";
+	private static final String TALENT1_4 = "talent1_4";
+	private static final String TALENT2_1 = "talent2_1";
+	private static final String TALENT2_2 = "talent2_2";
+	private static final String TALENT2_3 = "talent2_3";
+	private static final String TALENT2_4 = "talent2_4";
+	private static final String TALENT2_5 = "talent2_5";
+	private static final String TALENT3_1 = "talent3_1";
+	private static final String TALENT3_2 = "talent3_2";
 	
 	public static void saveGame( int save ) {
 		try {
@@ -637,6 +685,36 @@ public class Dungeon {
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
 			bundle.put( BRANCH, branch );
+
+			bundle.put( OPTIONSSUBCLASS1, OptionSubClass1 );
+			bundle.put( OPTIONSSUBCLASS2, OptionSubClass2 );
+
+			bundle.put( OPTIONSARMORABILITY1, hero.ability1 );
+			bundle.put( OPTIONSARMORABILITY2, hero.ability2 );
+			bundle.put( OPTIONSARMORABILITY3, hero.ability3 );
+
+			bundle.put( TALENT1_1, talentT1_1);
+			bundle.put( TALENT1_2, talentT1_2);
+			bundle.put( TALENT1_3, talentT1_3);
+			bundle.put( TALENT1_4, talentT1_4);
+			bundle.put( TALENT2_1, talentT2_1);
+			bundle.put( TALENT2_2, talentT2_2);
+			bundle.put( TALENT2_3, talentT2_3);
+			bundle.put( TALENT2_4, talentT2_4);
+			bundle.put( TALENT2_5, talentT2_5);
+			bundle.put( TALENT3_1, talentT3_1);
+			bundle.put( TALENT3_2, talentT3_2);
+
+			bundle.put( HAS_BROKEN_SEAL, hero.hasBrokenSeal );
+			bundle.put( HAS_MAGE_STAFF, hero.hasMagesWand );
+			bundle.put( HAS_SHADOW_CLOAK, hero.hasShadowCloak );
+			bundle.put( HAS_SPIRIT_BOW, hero.hasSpiritBow );
+			bundle.put( HAS_WEAPON_ABILITY, hero.canUseWeaponAbility );
+			bundle.put( HAS_SACRED_BOOK, hero.hasSacredBook );
+			bundle.put( HAS_DRUID_ACORN, hero.hasDruidAcorn);
+			bundle.put( CAN_WIDE_SEARCH, hero.canWideSearch);
+			bundle.put( DO_NOT_TRAMPLE_GRASS, hero.doNotTrampleGrass);
+			bundle.put( FIRST_TALK_RAT_KING, hero.FirstTalkRatKing );
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
@@ -689,7 +767,7 @@ public class Dungeon {
 			bundle.put( BADGES, badges );
 			
 			FileUtils.bundleToFile( GamesInProgress.gameFile(save), bundle);
-			
+
 		} catch (IOException e) {
 			GamesInProgress.setUnknown( save );
 			ShatteredPixelDungeon.reportException(e);
@@ -741,7 +819,22 @@ public class Dungeon {
 
 		Dungeon.challenges = bundle.getInt( CHALLENGES );
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
+
+		Dungeon.OptionSubClass1 = (HeroSubClass) bundle.getEnum( OPTIONSSUBCLASS1, HeroSubClass.class );
+		Dungeon.OptionSubClass2 = (HeroSubClass) bundle.getEnum( OPTIONSSUBCLASS2, HeroSubClass.class );
 		
+		Dungeon.talentT1_1 = (Talent)bundle.getEnum(TALENT1_1, Talent.class);
+		Dungeon.talentT1_2 = (Talent)bundle.getEnum(TALENT1_2, Talent.class);
+		Dungeon.talentT1_3 = (Talent)bundle.getEnum(TALENT1_3, Talent.class);
+		Dungeon.talentT1_4 = (Talent)bundle.getEnum(TALENT1_4, Talent.class);
+		Dungeon.talentT2_1 = (Talent)bundle.getEnum(TALENT2_1, Talent.class);
+		Dungeon.talentT2_2 = (Talent)bundle.getEnum(TALENT2_2, Talent.class);
+		Dungeon.talentT2_3 = (Talent)bundle.getEnum(TALENT2_3, Talent.class);
+		Dungeon.talentT2_4 = (Talent)bundle.getEnum(TALENT2_4, Talent.class);
+		Dungeon.talentT2_5 = (Talent)bundle.getEnum(TALENT2_5, Talent.class);
+		Dungeon.talentT3_1 = (Talent)bundle.getEnum(TALENT3_1, Talent.class);
+		Dungeon.talentT3_2 = (Talent)bundle.getEnum(TALENT3_2, Talent.class);
+
 		Dungeon.level = null;
 		Dungeon.depth = -1;
 		
@@ -811,6 +904,21 @@ public class Dungeon {
 		
 		hero = null;
 		hero = (Hero)bundle.get( HERO );
+		
+		hero.hasBrokenSeal = bundle.getBoolean( HAS_BROKEN_SEAL );
+		hero.hasMagesWand = bundle.getBoolean( HAS_MAGE_STAFF );
+		hero.hasShadowCloak = bundle.getBoolean( HAS_SHADOW_CLOAK );
+		hero.hasSpiritBow = bundle.getBoolean( HAS_SPIRIT_BOW );
+		hero.canUseWeaponAbility = bundle.getBoolean( HAS_WEAPON_ABILITY );
+		hero.hasSacredBook = bundle.getBoolean( HAS_SACRED_BOOK );
+		hero.hasDruidAcorn = bundle.getBoolean( HAS_DRUID_ACORN );
+		hero.canWideSearch = bundle.getBoolean( CAN_WIDE_SEARCH );
+		hero.doNotTrampleGrass = bundle.getBoolean( DO_NOT_TRAMPLE_GRASS );
+		hero.FirstTalkRatKing = bundle.getBoolean( FIRST_TALK_RAT_KING );
+
+		hero.ability1 = (ArmorAbility) bundle.get( OPTIONSARMORABILITY1);
+		hero.ability2 = (ArmorAbility) bundle.get( OPTIONSARMORABILITY2);
+		hero.ability3 = (ArmorAbility) bundle.get( OPTIONSARMORABILITY3);
 		
 		depth = bundle.getInt( DEPTH );
 		branch = bundle.getInt( BRANCH );

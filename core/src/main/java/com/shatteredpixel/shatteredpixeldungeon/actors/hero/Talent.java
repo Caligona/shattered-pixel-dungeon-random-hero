@@ -34,9 +34,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CounterBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.EnhancedRings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PotionEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
@@ -46,6 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbili
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineSense;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.RecallInscription;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.summons.SquirrelSummon.SquirrelBond;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -57,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DruidAcorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
@@ -75,6 +79,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass.Health;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -94,6 +99,9 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 public enum Talent {
+
+	//Talent placeholder
+	UNKNOWN(27, 5),
 
 	//Warrior T1
 	HEARTY_MEAL(0), VETERANS_INTUITION(1), PROVOKED_ANGER(2), IRON_WILL(3),
@@ -197,10 +205,29 @@ public enum Talent {
 	//Power of Many T4
 	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
 
+	//Druid T1
+	SUNLIT_MEAL(224), BOTANIST_INTUITION(225), MARKED_PREY(226), NATURES_EMBRACE(227),
+	//Druid T2
+	SPIRITUAL_MEAL(228), LIQUID_FEROCITY(229), BOUNTYFULL_STEPS(230), SWIFT_REBIRTH(231), NATURES_PASSAGE(232),
+	//Druid T3
+	ENDURING_BOND(233, 3), LIGHT_GROWING(234, 3),
+	//Shaman T3
+	SPIRIT_SCAVENGER(235, 3), SHELL_GUARDIAN(236, 3), PRIMAL_FURY(237, 3),
+	//Sylvan T3
+	WILD_RESILIENCE(238, 3), THORNY_EMBRACE(239, 3), CANOPY_CAMOUFLAGE(240, 3),
+	//Winter's Breath T4
+	LINGERING_FROST(241, 4), GLACIAL_AEGIS(242, 4), WIDE_WINTER(243, 4),
+	//Autumnal Blight T4
+	VIRULENT_SPORES(244, 4), LONG_AUTUMN(245, 4), WITHERING_STRIKES(246, 4),
+	//Spring Blossom T4
+	TWIN_PETALS(247, 4), ETERNAL_SPRING(248, 4), WIDE_CANOPY(249, 4),
+	
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
 	//Ratmogrify T4
-	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
+	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4),
+	//Rat King's Solstice T4
+	MIDSUMMER_REIGN(212, 4), SOLAR_RODENTS(213, 4), ROYAL_FEAST(214, 4);
 
 	public static class ImprovisedProjectileCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
@@ -252,6 +279,19 @@ public enum Talent {
 		}
 	}
 	public static class BountyHunterTracker extends FlavourBuff{};
+	public static class NaturesPassageCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0f, 0.55f, 0.15f); }
+		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / (15 - 5*Dungeon.hero.pointsInTalent(NATURES_PASSAGE)), 1); }
+	};
+	public static class EnduringBondCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0f, 0.45f, 0.15f); }
+		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / 20, 1); }
+		public void spendOnGrass(float time) {
+			spend(time);
+		}
+	};
 	public static class RejuvenatingStepsCooldown extends FlavourBuff{
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0f, 0.35f, 0.15f); }
@@ -463,6 +503,10 @@ public enum Talent {
 					return 154;
 				case CLERIC:
 					return 186;
+				case DRUID:
+					return 250;
+				case RANDOM:
+					return 28;
 			}
 		} else {
 			return icon;
@@ -485,10 +529,20 @@ public enum Talent {
 	}
 
 	public String desc(boolean metamorphed){
-		if (metamorphed){
-			String metaDesc = Messages.get(this, name() + ".meta_desc");
-			if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
-				return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
+		if (Dungeon.hero != null){
+			if (metamorphed || Dungeon.hero.heroClass == HeroClass.RANDOM){
+				String metaDesc = Messages.get(this, name() + ".meta_desc");
+				if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
+					return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
+				}
+			}
+
+		} else {
+			if (metamorphed){
+				String metaDesc = Messages.get(this, name() + ".meta_desc");
+				if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
+					return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
+				}
 			}
 		}
 		return Messages.get(this, name() + ".desc");
@@ -496,7 +550,7 @@ public enum Talent {
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
 		//for metamorphosis
-		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
+		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR && !hero.hasBrokenSeal){
 			Buff.affect(hero, BrokenSeal.WarriorShield.class);
 		}
 
@@ -535,7 +589,7 @@ public enum Talent {
 			Buff.affect(hero, Talent.ProtectiveShadowsTracker.class);
 		}
 
-		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
+		if (talent == LIGHT_CLOAK && (hero.heroClass == HeroClass.ROGUE || hero.hasShadowCloak)){
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof CloakOfShadows){
 					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
@@ -565,11 +619,21 @@ public enum Talent {
 			}
 		}
 
-		if (talent == LIGHT_READING && hero.heroClass == HeroClass.CLERIC){
+		if (talent == LIGHT_READING && (hero.heroClass == HeroClass.CLERIC || hero.hasSacredBook)){
 			for (Item item : Dungeon.hero.belongings.backpack){
 				if (item instanceof HolyTome){
 					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
 						((HolyTome) item).activate(Dungeon.hero);
+					}
+				}
+			}
+		}
+		
+		if (talent == LIGHT_GROWING && (hero.heroClass == HeroClass.DRUID || hero.hasDruidAcorn)){
+			for (Item item : Dungeon.hero.belongings.backpack){
+				if (item instanceof DruidAcorn){
+					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
+						((DruidAcorn) item).activate(Dungeon.hero);
 					}
 				}
 			}
@@ -623,7 +687,7 @@ public enum Talent {
 			Buff.affect( hero, PhysicalEmpower.class).set(3, 1 + hero.pointsInTalent(STRENGTHENING_MEAL));
 		}
 		if (hero.hasTalent(FOCUSED_MEAL)){
-			if (hero.heroClass == HeroClass.DUELIST){
+			if (hero.heroClass == HeroClass.DUELIST || hero.canUseWeaponAbility) {
 				//0.67/1 charge for the duelist
 				Buff.affect( hero, MeleeWeapon.Charger.class ).gainCharge((hero.pointsInTalent(FOCUSED_MEAL)+1)/3f);
 				ScrollOfRecharging.charge( hero );
@@ -633,7 +697,7 @@ public enum Talent {
 			}
 		}
 		if (hero.hasTalent(SATIATED_SPELLS)){
-			if (hero.heroClass == HeroClass.CLERIC) {
+			if (hero.heroClass == HeroClass.CLERIC || hero.hasSacredBook) {
 				Buff.affect(hero, SatiatedSpellsTracker.class);
 			} else {
 				//3/5 shielding, delayed up to 10 turns
@@ -646,7 +710,7 @@ public enum Talent {
 			}
 		}
 		if (hero.hasTalent(ENLIGHTENING_MEAL)){
-			if (hero.heroClass == HeroClass.CLERIC) {
+			if (hero.heroClass == HeroClass.CLERIC || hero.hasSacredBook) {
 				HolyTome tome = hero.belongings.getItem(HolyTome.class);
 				if (tome != null) {
 					// 2/3 of a charge at +1, 1 full charge at +2
@@ -659,7 +723,31 @@ public enum Talent {
 				artifactChargeTurns += 1 + hero.pointsInTalent(ENLIGHTENING_MEAL);
 			}
 		}
-
+		if (hero.hasTalent(SUNLIT_MEAL)){
+			int duration = 1 + 2 * hero.pointsInTalent(SUNLIT_MEAL);
+			Buff.affect(hero, Health.class).setHeal(duration);
+			DruidAcorn acorn = hero.belongings.getItem(DruidAcorn.class);
+			SquirrelBond bond = hero.buff(SquirrelBond.class);
+			if (acorn != null
+					&& bond != null
+					&& !bond.inStasis()) {
+						Buff.affect(bond.squirrel(), Health.class).setHeal(duration);
+			}
+		}
+		if (hero.hasTalent(SPIRITUAL_MEAL)){
+			if (hero.heroClass == HeroClass.DRUID || hero.hasDruidAcorn) {
+				DruidAcorn acorn = hero.belongings.getItem(DruidAcorn.class);
+				if (acorn != null) {
+					// 2/3 of a charge at +1, 1 full charge at +2
+					acorn.gainCharge( (1+hero.pointsInTalent(SPIRITUAL_MEAL))/3f );
+					ScrollOfRecharging.charge(hero);
+				}
+			} else {
+				//2/3 turns of recharging, both kinds
+				wandChargeTurns += 1 + hero.pointsInTalent(SPIRITUAL_MEAL);
+				artifactChargeTurns += 1 + hero.pointsInTalent(SPIRITUAL_MEAL);
+			}
+		}
 		//we process these at the end as they can stack together from some talents
 		if (wandChargeTurns > 0){
 			Buff.prolong( hero, Recharging.class, wandChargeTurns );
@@ -757,6 +845,12 @@ public enum Talent {
 				Buff.prolong(hero, LiquidAgilACCTracker.class, 5f).uses = Math.round(factor);
 			}
 		}
+		if (hero.hasTalent(LIQUID_FEROCITY)){
+			// 2/3 empowered ally attacks
+			if (hero.heroClass == HeroClass.DRUID || hero.hasDruidAcorn){
+				Buff.affect(hero, PotionEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(LIQUID_FEROCITY))));
+			}
+		}
 	}
 
 	public static void onScrollUsed( Hero hero, int pos, float factor, Class<?extends Item> cls ){
@@ -770,7 +864,7 @@ public enum Talent {
 			Sample.INSTANCE.play( Assets.Sounds.MELD );
 		}
 		if (hero.hasTalent(RECALL_INSCRIPTION) && Scroll.class.isAssignableFrom(cls) && cls != ScrollOfUpgrade.class){
-			if (hero.heroClass == HeroClass.CLERIC){
+			if (hero.heroClass == HeroClass.CLERIC || hero.hasSacredBook){
 				Buff.prolong(hero, RecallInscription.UsedItemTracker.class, hero.pointsInTalent(RECALL_INSCRIPTION) == 2 ? 300 : 10).item = cls;
 			} else {
 				// 10/15%
@@ -784,7 +878,7 @@ public enum Talent {
 
 	public static void onRunestoneUsed( Hero hero, int pos, Class<?extends Item> cls ){
 		if (hero.hasTalent(RECALL_INSCRIPTION) && Runestone.class.isAssignableFrom(cls)){
-			if (hero.heroClass == HeroClass.CLERIC){
+			if (hero.heroClass == HeroClass.CLERIC || hero.hasSacredBook){
 				Buff.prolong(hero, RecallInscription.UsedItemTracker.class, hero.pointsInTalent(RECALL_INSCRIPTION) == 2 ? 300 : 10).item = cls;
 			} else {
 
@@ -806,13 +900,13 @@ public enum Talent {
 			Buff.prolong(hero, EnhancedRings.class, 3f*hero.pointsInTalent(ENHANCED_RINGS));
 		}
 
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+		if ((Dungeon.hero.heroClass != HeroClass.CLERIC && !Dungeon.hero.hasSacredBook)
 				&& Dungeon.hero.hasTalent(Talent.DIVINE_SENSE)){
 			Buff.prolong(Dungeon.hero, DivineSense.DivineSenseTracker.class, Dungeon.hero.cooldown()+1);
 		}
 
 		// 10/20/30%
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+		if ((Dungeon.hero.heroClass != HeroClass.CLERIC && !Dungeon.hero.hasSacredBook)
 				&& Dungeon.hero.hasTalent(Talent.CLEANSE)
 				&& Random.Int(10) < Dungeon.hero.pointsInTalent(Talent.CLEANSE)){
 			boolean removed = false;
@@ -921,10 +1015,58 @@ public enum Talent {
 				dmg = Math.round(dmg * (1.0f + .1f*hero.pointsInTalent(DEADLY_FOLLOWUP)));
 			}
 		}
+		if (hero.hasTalent(MARKED_PREY) && hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn && hero.buff(MarkedPreyCooldown.class) == null){
+			Buff.prolong(hero, MarkedPreyTracker.class, 5f).object = enemy.id();
+		}
+		if (hero.buff(MarkedPreyTracker.class) != null
+				&& hero.buff(MarkedPreyTracker.class).object == enemy.id()){
+			dmg += Random.IntRange(hero.pointsInTalent(Talent.MARKED_PREY) , 2);
+			hero.buff(MarkedPreyTracker.class).detach();
+			if (hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn) {
+				Buff.affect(hero, MarkedPreyCooldown.class, 10f);
+			}
+		}
 
 		return dmg;
 	}
+	public static class SwiftRebirthCooldown extends FlavourBuff{
+		{ type = Buff.buffType.POSITIVE; }
 
+   		private int levelsLeft;
+
+    	public void set(int levels) {
+        	this.levelsLeft = levels;
+    	}
+
+    	public void levelUp() {
+        	levelsLeft--;
+        	if (levelsLeft <= 0) {
+        	    detach();
+        	}
+    	}
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0.8f, 0.5f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+
+    	@Override
+    	public String desc() {
+        	return Messages.get(this, "desc", levelsLeft);
+    	}
+
+    	private static final String LEVELS_LEFT = "levels_left";
+
+    	@Override
+    	public void storeInBundle(Bundle bundle) {
+        	super.storeInBundle(bundle);
+        	bundle.put(LEVELS_LEFT, levelsLeft);
+    	}
+
+	    @Override
+    	public void restoreFromBundle(Bundle bundle) {
+	        super.restoreFromBundle(bundle);
+        	levelsLeft = bundle.getInt(LEVELS_LEFT);
+    	}
+	}
 	public static class ProvokedAngerTracker extends FlavourBuff{
 		{ type = Buff.buffType.POSITIVE; }
 		public int icon() { return BuffIndicator.WEAPON; }
@@ -956,6 +1098,40 @@ public enum Talent {
 			object = bundle.getInt(OBJECT);
 		}
 	};
+	public static class MarkedPreyTracker extends FlavourBuff{
+		public int object;
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(0f, 1f, 0f);}
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		private static final String OBJECT    = "object";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(OBJECT, object);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			object = bundle.getInt(OBJECT);
+		}
+	}
+	public static class MarkedPreyCooldown extends FlavourBuff{
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(0f, 1f, 0f);}
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+	}
+	public static int NatureEmbraceTracker(int pos){
+		int grasses = 0;
+		for (int offset : PathFinder.NEIGHBOURS9) {
+			int cell = pos + offset;
+			if (Dungeon.level.map[cell] == Terrain.HIGH_GRASS || Dungeon.level.map[cell] == Terrain.FURROWED_GRASS) {
+				grasses++;
+			}
+		}
+		return grasses/2;
+	}
 
 	public static final int MAX_TALENT_TIERS = 4;
 
@@ -994,6 +1170,12 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT);
 				break;
+			case DRUID:
+				Collections.addAll(tierTalents, SUNLIT_MEAL, BOTANIST_INTUITION, MARKED_PREY, NATURES_EMBRACE);
+				break;
+			case RANDOM:
+				Collections.addAll(tierTalents, Dungeon.talentT1_1, Dungeon.talentT1_2, Dungeon.talentT1_3, Dungeon.talentT1_4);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1023,6 +1205,13 @@ public enum Talent {
 			case CLERIC:
 				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS);
 				break;
+			case DRUID:
+				Collections.addAll(tierTalents, SPIRITUAL_MEAL, LIQUID_FEROCITY, BOUNTYFULL_STEPS, SWIFT_REBIRTH, NATURES_PASSAGE);
+				break;
+			case RANDOM:
+
+				Collections.addAll(tierTalents, Dungeon.talentT2_1, Dungeon.talentT2_2, Dungeon.talentT2_3, Dungeon.talentT2_4, Dungeon.talentT2_5);
+				break;
 		}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
@@ -1051,6 +1240,12 @@ public enum Talent {
 				break;
 			case CLERIC:
 				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				break;
+			case DRUID:
+				Collections.addAll(tierTalents, ENDURING_BOND, LIGHT_GROWING);
+				break;
+			case RANDOM:
+				Collections.addAll(tierTalents, Dungeon.talentT3_1, Dungeon.talentT3_2);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1115,6 +1310,15 @@ public enum Talent {
 				break;
 			case PALADIN:
 				Collections.addAll(tierTalents, LAY_ON_HANDS, AURA_OF_PROTECTION, WALL_OF_LIGHT);
+				break;
+			case SHAMAN:
+				Collections.addAll(tierTalents, SPIRIT_SCAVENGER, SHELL_GUARDIAN, PRIMAL_FURY);
+				break;
+			case SYLVAN:
+				Collections.addAll(tierTalents, WILD_RESILIENCE, THORNY_EMBRACE, CANOPY_CAMOUFLAGE);
+				break;
+			case RANDOMSUB1:
+				Collections.addAll(tierTalents, UNKNOWN, UNKNOWN, UNKNOWN);
 				break;
 		}
 		for (Talent talent : tierTalents){

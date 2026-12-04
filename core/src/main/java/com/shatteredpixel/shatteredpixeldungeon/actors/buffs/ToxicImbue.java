@@ -91,6 +91,16 @@ public class ToxicImbue extends Buff {
 	}
 
 	@Override
+	public boolean actInStasis() {
+		spend(TICK);
+		left -= TICK;
+		if (left <= -5) {
+			detach();
+		}
+		return true;
+	}
+
+	@Override
 	public int icon() {
 		return left > 0 ? BuffIndicator.IMBUE : BuffIndicator.NONE;
 	}

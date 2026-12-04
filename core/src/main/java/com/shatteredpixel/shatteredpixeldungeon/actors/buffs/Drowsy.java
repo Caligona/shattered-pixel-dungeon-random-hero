@@ -57,4 +57,9 @@ public class Drowsy extends FlavourBuff {
 		return super.act();
 	}
 
+	@Override
+	public boolean actInStasis() {
+		return super.actInStasis();
+	}
+
 }

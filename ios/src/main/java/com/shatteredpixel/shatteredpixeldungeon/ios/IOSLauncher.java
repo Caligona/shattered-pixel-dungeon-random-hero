@@ -83,7 +83,6 @@ public class IOSLauncher extends IOSApplication.Delegate {
 			File libraryPath = new File(System.getenv("HOME"), "Library");
 			File finalPath = new File(libraryPath, SPDSettings.DEFAULT_PREFS_FILE + ".plist");
 
-			@SuppressWarnings("unchecked")
 			NSMutableDictionary<NSString, NSObject> nsDictionary = (NSMutableDictionary<NSString, NSObject>)NSMutableDictionary
 					.read(finalPath);
 

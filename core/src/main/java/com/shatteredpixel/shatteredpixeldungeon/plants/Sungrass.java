@@ -127,6 +127,13 @@ public class Sungrass extends Plant {
 			}
 		}
 		
+		public void setHeal(int duration) {
+			if (target != null) {
+				level = duration;
+				pos = target.pos;
+			}
+		}
+		
 		@Override
 		public int icon() {
 			return BuffIndicator.HERB_HEALING;

@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
@@ -81,6 +82,20 @@ public class WndGame extends Window {
 				protected void onClick() {
 					GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+					
+					if (Dungeon.talentT1_1 != Talent.UNKNOWN) {
+						Dungeon.talentT1_1 = Talent.UNKNOWN;
+						Dungeon.talentT1_2 = Talent.UNKNOWN;
+						Dungeon.talentT1_3 = Talent.UNKNOWN;
+						Dungeon.talentT1_4 = Talent.UNKNOWN;
+						Dungeon.talentT2_1 = Talent.UNKNOWN;
+						Dungeon.talentT2_2 = Talent.UNKNOWN;
+						Dungeon.talentT2_3 = Talent.UNKNOWN;
+						Dungeon.talentT2_4 = Talent.UNKNOWN;
+						Dungeon.talentT2_5 = Talent.UNKNOWN;
+						Dungeon.talentT3_1 = Talent.UNKNOWN;
+						Dungeon.talentT3_2 = Talent.UNKNOWN;
+					}
 					ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 				}
 			} );

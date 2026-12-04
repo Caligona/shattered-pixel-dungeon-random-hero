@@ -123,6 +123,16 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 
 	@Override
+	public boolean actInStasis() {
+		spend(TICK);
+		if ((left -= TICK) <= 0) {
+			detach();
+		}
+		target.needsIncomingDOTUpdate = true;
+		return true;
+	}
+
+	@Override
 	public void detach() {
 		target.needsIncomingDOTUpdate = true;
 		super.detach();

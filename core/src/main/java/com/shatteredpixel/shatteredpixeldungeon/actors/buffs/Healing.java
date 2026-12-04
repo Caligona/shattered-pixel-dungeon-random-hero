@@ -72,6 +72,16 @@ public class Healing extends Buff {
 		
 		return true;
 	}
+
+	@Override
+	public boolean actInStasis() {
+		healingLeft -= healingThisTick();
+		if (healingLeft <= 0) {
+			detach();
+		}
+		spend(TICK);
+		return true;
+	}
 	
 	private int healingThisTick(){
 		int heal = (int)GameMath.gate(1,

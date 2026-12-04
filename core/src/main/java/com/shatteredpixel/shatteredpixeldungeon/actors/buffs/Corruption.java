@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -52,6 +53,7 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target)){
 			target.needsIncomingDOTUpdate = true;
+			Badges.validateDruidUnlock();
 			return true;
 		}
 		return false;
@@ -70,6 +72,14 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 
 		spend(TICK);
 
+		return true;
+	}
+
+	@Override
+	public boolean actInStasis() {
+		partialDamage += target.HT/100f;
+		partialDamage -= (int)partialDamage;
+		spend(TICK);
 		return true;
 	}
 

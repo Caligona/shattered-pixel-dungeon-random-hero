@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -112,6 +113,7 @@ public class Ratmogrify extends ArmorAbility {
 					Buff.affect(rat, AscensionChallenge.AscensionBuffBlocker.class);
 					GameScene.add( rat );
 					ScrollOfTeleportation.appear( rat, spawnPoints.get( index ) );
+					Badges.validateDruidUnlock();
 
 					spawnPoints.remove( index );
 					ratsToSpawn--;
@@ -132,6 +134,7 @@ public class Ratmogrify extends ArmorAbility {
 				if (hero.pointsInTalent(Talent.RATLOMACY) > 1){
 					Buff.affect(ch, Adrenaline.class, 2*(hero.pointsInTalent(Talent.RATLOMACY)-1));
 				}
+				Badges.validateDruidUnlock();
 			}
 		} else if (Char.hasProp(ch, Char.Property.MINIBOSS) || Char.hasProp(ch, Char.Property.BOSS)){
 			GLog.w(Messages.get(this, "too_strong"));

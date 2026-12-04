@@ -57,6 +57,7 @@ public class Stone extends Armor.Glyph {
 		}
 		accuracy *= AscensionChallenge.statModifier(attacker);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+				&& !Dungeon.hero.hasSacredBook
 				&& Dungeon.hero.hasTalent(Talent.BLESS)
 				&& attacker.alignment == Char.Alignment.ALLY){
 			// + 3%/5%
@@ -71,6 +72,7 @@ public class Stone extends Armor.Glyph {
 		}
 		evasion *= AscensionChallenge.statModifier(defender);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
+				&& !Dungeon.hero.hasSacredBook
 				&& Dungeon.hero.hasTalent(Talent.BLESS)
 				&& defender.alignment == Char.Alignment.ALLY){
 			// + 3%/5%

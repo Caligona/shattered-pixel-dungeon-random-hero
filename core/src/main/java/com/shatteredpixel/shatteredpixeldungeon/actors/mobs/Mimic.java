@@ -80,7 +80,6 @@ public class Mimic extends Mob {
 		bundle.put( STEALTHY, stealthy );
 	}
 	
-	@SuppressWarnings("unchecked")
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		if (bundle.contains( ITEMS )) {

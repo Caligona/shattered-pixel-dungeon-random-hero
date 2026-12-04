@@ -92,6 +92,10 @@ public abstract class RemainsItem extends Item {
 				return new BrokenHilt();
 			case CLERIC:
 				return new TornPage();
+			case DRUID:
+				return new MossyFang();
+			case RANDOM:
+				return new UnknownBox();
 		}
 	}
 

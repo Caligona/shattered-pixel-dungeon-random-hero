@@ -66,6 +66,20 @@ public class Barrier extends ShieldBuff {
 		
 		return true;
 	}
+
+	@Override
+	public boolean actInStasis() {
+		partialLostShield += Math.min(1f, shielding()/20f);
+		if (partialLostShield >= 1f) {
+			absorbDamage(1);
+			partialLostShield = 0;
+		}
+		if (shielding() <= 0) {
+			detach();
+		}
+		spend(TICK);
+		return true;
+	}
 	
 	@Override
 	public void fx(boolean on) {

@@ -61,7 +61,6 @@ public class SecretWellRoom extends SecretRoom {
 		
 		Painter.set( level, well, Terrain.WELL );
 		
-		@SuppressWarnings("unchecked")
 		Class<? extends WellWater> waterClass = (Class<? extends WellWater>) Random.element( WATERS );
 		
 		WellWater.seed(well.x + level.width() * well.y, 1, waterClass, level);

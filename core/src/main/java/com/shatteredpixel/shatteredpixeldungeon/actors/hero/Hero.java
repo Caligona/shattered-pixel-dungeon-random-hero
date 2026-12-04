@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AdrenalineSurge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
@@ -101,6 +102,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolki
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CapeOfThorns;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DruidAcorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.EtherealChains;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
@@ -108,6 +110,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArm
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SkeletonKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellbook.bookRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
@@ -212,7 +215,24 @@ public class Hero extends Char {
 	
 	public HeroClass heroClass = HeroClass.ROGUE;
 	public HeroSubClass subClass = HeroSubClass.NONE;
+
+	public boolean hasBrokenSeal = false;
+	public boolean hasMagesWand = false;
+	public boolean hasShadowCloak = false;
+	public boolean hasSpiritBow = false;
+	public boolean canUseWeaponAbility = false;
+	public boolean hasSacredBook = false;
+    public boolean hasDruidAcorn = false;
+	public boolean canWideSearch = false;
+	public boolean doNotTrampleGrass = false;
+	public boolean FirstTalkRatKing;
+
 	public ArmorAbility armorAbility = null;
+	
+	public ArmorAbility ability1 = null;
+	public ArmorAbility ability2 = null;
+	public ArmorAbility ability3 = null;
+	
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
 	
@@ -521,7 +541,7 @@ public class Hero extends Char {
 					&& belongings.abilityWeapon != wep && buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) == null){
 
 				//non-duelist benefit for precise assault, can stack with liquid agility
-				if (heroClass != HeroClass.DUELIST) {
+				if (heroClass != HeroClass.DUELIST && !Dungeon.hero.canUseWeaponAbility) {
 					//persistent +10%/20%/30% ACC for other heroes
 					accuracy *= 1f + 0.1f * pointsInTalent(Talent.PRECISE_ASSAULT);
 				}
@@ -579,6 +599,13 @@ public class Hero extends Char {
 		}
 		
 		float evasion = defenseSkill;
+
+		int canopyCamouflage = pointsInTalent(Talent.CANOPY_CAMOUFLAGE);
+		if (canopyCamouflage > 0 && enemy != null
+				&& (Dungeon.level.map[pos] == Terrain.HIGH_GRASS || Dungeon.level.map[pos] == Terrain.FURROWED_GRASS)
+				&& Dungeon.level.distance(pos, enemy.pos) >= 3){
+			evasion *= 1f + 0.25f * canopyCamouflage;
+		}
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 
@@ -692,6 +719,7 @@ public class Hero extends Char {
 		}
 
 		if (heroClass != HeroClass.DUELIST
+				&& !Dungeon.hero.canUseWeaponAbility
 				&& hasTalent(Talent.WEAPON_RECHARGING)
 				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
 			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
@@ -818,7 +846,17 @@ public class Hero extends Char {
 
 	@Override
 	public void spendConstant(float time) {
+		float cooldownBefore = cooldown();
 		super.spendConstant(time);
+		float timeSpent = cooldown() - cooldownBefore;
+		if (timeSpent > 0f && !flying && Dungeon.level != null
+				&& (Dungeon.level.map[pos] == Terrain.HIGH_GRASS
+				|| Dungeon.level.map[pos] == Terrain.FURROWED_GRASS)) {
+			Talent.EnduringBondCooldown cooldown = buff(Talent.EnduringBondCooldown.class);
+			if (cooldown != null) {
+				cooldown.spendOnGrass(timeSpent);
+			}
+		}
 	}
 
 	public void spendAndNextConstant(float time ) {
@@ -835,7 +873,6 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean act() {
-		
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
@@ -856,6 +893,16 @@ public class Hero extends Char {
 		checkVisibleMobs();
 		BuffIndicator.refreshHero();
 		BuffIndicator.refreshBoss();
+		
+		if (hasTalent(Talent.NATURES_EMBRACE)) {
+			int barkskin = Talent.NatureEmbraceTracker(pos);
+			barkskin = Math.min(barkskin, 1 +1*pointsInTalent(Talent.NATURES_EMBRACE));
+			if (barkskin > 0) {
+				// because it will reduce by 1 turn before ennemy attacks and would du useless when 1
+				barkskin = barkskin + 1;
+				Barkskin.conditionallyAppend(this, barkskin, 1);
+			}
+		}
 		
 		if (paralysed > 0) {
 			
@@ -926,7 +973,7 @@ public class Hero extends Char {
 				actResult = false;
 			}
 		}
-		
+
 		return actResult;
 	}
 	
@@ -1468,6 +1515,7 @@ public class Hero extends Char {
 		if (attackTarget.isAlive() && canAttack(attackTarget) && attackTarget.invisible == 0) {
 
 			if (heroClass != HeroClass.DUELIST
+					&& !Dungeon.hero.canUseWeaponAbility
 					&& hasTalent(Talent.AGGRESSIVE_BARRIER)
 					&& buff(Talent.AggressiveBarrierCooldown.class) == null
 					&& (HP / (float)HT) <= 0.5f){
@@ -1505,7 +1553,7 @@ public class Hero extends Char {
 	public void rest( boolean fullRest ) {
 		spendAndNextConstant( TIME_TO_REST );
 		if (hasTalent(Talent.HOLD_FAST)){
-			if (heroClass != HeroClass.WARRIOR || buff(BrokenSeal.WarriorShield.class) != null) {
+			if ((heroClass != HeroClass.WARRIOR && Dungeon.hero.hasBrokenSeal) || buff(BrokenSeal.WarriorShield.class) != null) {
 				Buff.affect(this, HoldFast.class).pos = pos;
 			}
 		}
@@ -1548,7 +1596,7 @@ public class Hero extends Char {
 				enemy.damage(Smite.bonusDmg(this, enemy), Smite.INSTANCE);
 			}
 		}
-		
+
 		switch (subClass) {
 		case SNIPER:
 			if (wep instanceof MissileWeapon && !(wep instanceof SpiritBow.SpiritArrow) && enemy != this) {
@@ -2063,6 +2111,11 @@ public class Hero extends Char {
 				buff(Talent.WandPreservationCounter.class).detach();
 			}
 
+			Talent.SwiftRebirthCooldown rebirthCD = buff(Talent.SwiftRebirthCooldown.class);
+			if (rebirthCD != null) {
+    			rebirthCD.levelUp();
+			}
+
 			if (lvl < MAX_LEVEL) {
 				lvl++;
 				levelUp = true;
@@ -2074,6 +2127,7 @@ public class Hero extends Char {
 				updateHT( true );
 				attackSkill++;
 				defenseSkill++;
+
 
 			} else {
 				Buff.prolong(this, Bless.class, Bless.DURATION);
@@ -2170,6 +2224,25 @@ public class Hero extends Char {
 	@Override
 	public void die( Object cause ) {
 		
+		if (hasTalent(Talent.SWIFT_REBIRTH) 
+			&& heroClass != HeroClass.DRUID 
+			&& !hasDruidAcorn
+			&& buff(Talent.SwiftRebirthCooldown.class) == null){
+		
+				HP = 1;
+				Buff.affect(this, Barrier.class).setShield(5 + lvl);
+				
+				int cooldownLevels = 8 - 2 * pointsInTalent(Talent.SWIFT_REBIRTH);
+				Buff.affect(this, Talent.SwiftRebirthCooldown.class).set(cooldownLevels);
+				
+				sprite.emitter().burst(Speck.factory(Speck.HEALING), 6);
+				Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
+				GLog.p(Messages.get(Talent.class, "swift_rebirth_trigger"));
+
+    			return;
+
+		}
+
 		curAction = null;
 
 		Ankh ankh = null;
@@ -2312,6 +2385,7 @@ public class Hero extends Char {
 	//This is relevant because we call isAlive during drawing, which has both performance
 	//and thread coordination implications if that method calls buff(...) frequently
 	private Berserk berserk;
+
 
 	@Override
 	public boolean isAlive() {
@@ -2494,7 +2568,12 @@ public class Hero extends Char {
 		boolean smthFound = false;
 
 		boolean circular = pointsInTalent(Talent.WIDE_SEARCH) == 1;
-		int distance = heroClass == HeroClass.ROGUE ? 2 : 1;
+		int distance;
+		if (heroClass == HeroClass.ROGUE || canWideSearch) {
+			distance = 2;
+		} else {
+			distance = 1;
+		}
 		if (hasTalent(Talent.WIDE_SEARCH)) distance++;
 		
 		boolean foresight = buff(Foresight.class) != null;
@@ -2658,6 +2737,8 @@ public class Hero extends Char {
 				((CloakOfShadows) i).activate(this);
 			} else if (i instanceof HolyTome  && i.keptThroughLostInventory() && hasTalent(Talent.LIGHT_READING)) {
 				((HolyTome) i).activate(this);
+			} else if (i instanceof DruidAcorn  && i.keptThroughLostInventory() && hasTalent(Talent.LIGHT_GROWING)) {
+				((DruidAcorn) i).activate(this);
 			} else if (i instanceof Wand && i.keptThroughLostInventory()){
 				if (holster != null && holster.contains(i)){
 					((Wand) i).charge(this, MagicalHolster.HOLSTER_SCALE_FACTOR);

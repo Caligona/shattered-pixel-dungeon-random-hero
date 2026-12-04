@@ -82,6 +82,16 @@ public class FireImbue extends Buff {
 		return true;
 	}
 
+	@Override
+	public boolean actInStasis() {
+		spend(TICK);
+		left -= TICK;
+		if (left <= 0) {
+			detach();
+		}
+		return true;
+	}
+
 	public void proc(Char enemy){
 		if (Random.Int(2) == 0)
 			Buff.affect( enemy, Burning.class ).reignite( enemy );

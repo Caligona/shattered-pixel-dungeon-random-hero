@@ -31,12 +31,14 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.ItemStatusHandler;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfHoneyedHealing;
@@ -135,7 +137,11 @@ public class Potion extends Item {
 	
 	protected static ItemStatusHandler<Potion> handler;
 	
+	private static final String HAS_BEEN_PICKED_UP = "has_been_picked_up";
+
 	protected String color;
+
+	private boolean hasBeenPickedUp;
 
 	//affects how strongly on-potion talents trigger from this potion
 	protected float talentFactor = 1;
@@ -147,7 +153,6 @@ public class Potion extends Item {
 		defaultAction = AC_DRINK;
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static void initColors() {
 		handler = new ItemStatusHandler<>( (Class<? extends Potion>[])Generator.Category.POTION.classes, colors );
 	}
@@ -176,7 +181,6 @@ public class Potion extends Item {
 		handler.saveClassesSelectively( bundle, classes );
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static void restore( Bundle bundle ) {
 		handler = new ItemStatusHandler<>( (Class<? extends Potion>[])Generator.Category.POTION.classes, colors, bundle );
 	}
@@ -184,6 +188,39 @@ public class Potion extends Item {
 	public Potion() {
 		super();
 		reset();
+	}
+
+	@Override
+	public boolean collect( Bag bag) {
+		boolean identifyOnPickup = !hasBeenPickedUp && !anonymous && !isKnown()
+				&& Dungeon.hero.hasTalent(Talent.BOTANIST_INTUITION);
+		if (!super.collect(bag)) {
+			return false;
+		}
+
+		if (identifyOnPickup && Random.Float() < 0.05f * Dungeon.hero.pointsInTalent(Talent.BOTANIST_INTUITION)) {
+			identify(true);
+		}
+		hasBeenPickedUp = true;
+		return true;
+	}
+
+	@Override
+	public void doDrop(Hero hero) {
+		hasBeenPickedUp = true;
+		super.doDrop(hero);
+	}
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(HAS_BEEN_PICKED_UP, hasBeenPickedUp);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		hasBeenPickedUp = bundle.getBoolean(HAS_BEEN_PICKED_UP);
 	}
 	
 	//anonymous potions are always IDed, do not affect ID status,
@@ -307,6 +344,7 @@ public class Potion extends Item {
 	
 	@Override
 	protected void onThrow( int cell ) {
+		hasBeenPickedUp = true;
 		if (Dungeon.level.map[cell] == Terrain.WELL || Dungeon.level.pit[cell]) {
 			
 			super.onThrow( cell );
@@ -507,7 +545,14 @@ public class Potion extends Item {
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
 			if (!testIngredients(ingredients)) return null;
-			
+
+			ArrayList<Plant.Seed> usedSeeds = new ArrayList<>();
+        	for (Item item : ingredients) {
+            	if (item instanceof Plant.Seed) {
+                	usedSeeds.add((Plant.Seed) item);
+            	}
+        	}
+
 			for (Item ingredient : ingredients){
 				ingredient.quantity(ingredient.quantity() - 1);
 			}
@@ -544,6 +589,31 @@ public class Potion extends Item {
 			if (result instanceof PotionOfHealing) {
 				Dungeon.LimitedDrops.COOKING_HP.count++;
 			}
+			
+			if (!usedSeeds.isEmpty()
+                && Dungeon.hero != null
+                && Dungeon.hero.hasTalent(Talent.LIGHT_GROWING)
+                && Dungeon.hero.heroClass != HeroClass.DRUID
+                && !Dungeon.hero.hasDruidAcorn) {
+
+            	int pts = Dungeon.hero.pointsInTalent(Talent.LIGHT_GROWING);
+            	float chance = 0.30f * pts; // +1 -> 30%, +2 -> 60%, +3 -> 90%
+            	float divisor = 3f;
+
+            	Random.shuffle(usedSeeds);
+
+            	for (Plant.Seed seed : usedSeeds) {
+                	if (Random.Float() < chance) {
+                    	Item refunded = Reflection.newInstance(seed.getClass()).quantity(1);
+                    	if (!refunded.collect()) {
+                        	Dungeon.level.drop(refunded, Dungeon.hero.pos).sprite.drop();
+                    	}
+                    	chance /= divisor;
+                	} else {
+                    	break;
+                	}
+            	}
+        	}
 			
 			return result;
 		}

@@ -156,7 +156,6 @@ public class TrapsRoom extends SpecialRoom {
 		return prize;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static Class<?extends Trap>[][] levelTraps = new Class[][]{
 			//sewers
 			{GrippingTrap.class, TeleportationTrap.class, FlockTrap.class},

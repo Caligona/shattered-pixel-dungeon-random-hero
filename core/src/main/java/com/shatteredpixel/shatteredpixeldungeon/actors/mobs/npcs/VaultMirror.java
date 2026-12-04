@@ -94,6 +94,32 @@ public class VaultMirror extends NPC {
 					reward = new HolyTome().upgrade(8).identify(false);
 					((HolyTome) reward).directCharge(8);
 					break;
+				case RANDOM:
+					if (Dungeon.hero.hasBrokenSeal) {
+						reward = new BrokenSeal().upgrade().identify(false);
+						((BrokenSeal)reward).setGlyph(Armor.Glyph.random());
+						break;
+					} else if (Dungeon.hero.hasMagesWand) {
+						reward = new MagesStaff().upgrade(3).identify(false);
+						((MagesStaff)reward).enchant();
+						break;
+					} else if (Dungeon.hero.hasShadowCloak) {
+						reward = new CloakOfShadows().upgrade(8).identify(false);
+						((CloakOfShadows) reward).directCharge(8);
+						break;
+					} else if (Dungeon.hero.hasSpiritBow) {
+						reward = new SpiritBow().identify(false);
+						((SpiritBow)reward).enchant();
+						break;
+					} else if (Dungeon.hero.canUseWeaponAbility) {
+						reward = new MirrorSword().upgrade(3).identify(false);
+						((MeleeWeapon)reward).enchant();
+						break;
+					} else if (Dungeon.hero.hasSacredBook) {
+						reward = new HolyTome().upgrade(8).identify(false);
+						((HolyTome) reward).directCharge(8);
+						break;
+					}
 			}
 		Random.popGenerator();
 	}
@@ -125,6 +151,21 @@ public class VaultMirror extends NPC {
 								break;
 							case CLERIC:
 								sceneText += Messages.get(VaultMirror.class, "scene_cleric");
+								break;
+							case RANDOM:
+								if (Dungeon.hero.hasBrokenSeal) {
+									sceneText += Messages.get(VaultMirror.class, "scene_warrior");
+								} else if (Dungeon.hero.hasMagesWand) {
+									sceneText += Messages.get(VaultMirror.class, "scene_mage");
+								} else if (Dungeon.hero.hasShadowCloak) {
+									sceneText += Messages.get(VaultMirror.class, "scene_rogue");
+								} else if (Dungeon.hero.hasSpiritBow) {
+									sceneText += Messages.get(VaultMirror.class, "scene_huntress");
+								} else if (Dungeon.hero.canUseWeaponAbility) {
+									sceneText += Messages.get(VaultMirror.class, "scene_duelist");
+								} else if (Dungeon.hero.hasSacredBook) {
+									sceneText += Messages.get(VaultMirror.class, "scene_cleric");
+								}
 								break;
 						}
 						sceneText += "\n\n" + Messages.get(VaultMirror.class, "scene_final");

@@ -106,6 +106,15 @@ public class Shadows extends Invisibility {
 		
 		return true;
 	}
+
+	@Override
+	public boolean actInStasis() {
+		spend(TICK);
+		if (--left <= 0) {
+			detach();
+		}
+		return true;
+	}
 	
 	public void prolong() {
 		left = 2;

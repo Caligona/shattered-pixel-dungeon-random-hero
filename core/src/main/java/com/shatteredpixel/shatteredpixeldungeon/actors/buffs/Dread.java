@@ -78,6 +78,15 @@ public class Dread extends Buff {
 		return true;
 	}
 
+	@Override
+	public boolean actInStasis() {
+		if (--left <= 0) {
+			detach();
+		}
+		spend(TICK);
+		return true;
+	}
+
 	public void extend( float duration ) {
 		left += duration;
 	}

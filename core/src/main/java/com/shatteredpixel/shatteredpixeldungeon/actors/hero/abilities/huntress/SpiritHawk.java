@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -107,6 +108,7 @@ public class SpiritHawk extends ArmorAbility {
 				ally = new HawkAlly();
 				ally.pos = Random.element(spawnPoints);
 				GameScene.add(ally);
+				Badges.validateDruidUnlock();
 
 				ScrollOfTeleportation.appear(ally, ally.pos);
 				Dungeon.observe();

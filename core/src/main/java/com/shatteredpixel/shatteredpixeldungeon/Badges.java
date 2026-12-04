@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges.Badge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -34,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.remains.RemainsItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand.SummonMonsters;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
@@ -71,6 +73,8 @@ public class Badges {
 		MASTERY_HUNTRESS,
 		MASTERY_DUELIST,
 		MASTERY_CLERIC,
+		MASTERY_DRUID,
+		MASTERY_RANDOM,
 		FOUND_RATMOGRIFY,
 
 		//bronze
@@ -98,6 +102,8 @@ public class Badges {
 		RESEARCHER_1                ( 22, BadgeType.JOURNAL ),
 		GAMES_PLAYED_1              ( 23, BadgeType.GLOBAL ),
 		HIGH_SCORE_1                ( 24 ),
+		UNLOCK_RANDOM               ( 25 ),
+		UNLOCK_DRUID                ( 26 ),
 
 		//silver
 		NO_MONSTERS_SLAIN           ( 32 ),
@@ -128,6 +134,8 @@ public class Badges {
 		BOSS_SLAIN_1_HUNTRESS,
 		BOSS_SLAIN_1_DUELIST,
 		BOSS_SLAIN_1_CLERIC,
+		BOSS_SLAIN_1_DRUID,
+		BOSS_SLAIN_1_RANDOM,
 		BOSS_SLAIN_1_ALL_CLASSES    ( 54, BadgeType.GLOBAL ),
 		RESEARCHER_2                ( 55, BadgeType.JOURNAL ),
 		GAMES_PLAYED_2              ( 56, BadgeType.GLOBAL ),
@@ -177,6 +185,8 @@ public class Badges {
 		VICTORY_HUNTRESS,
 		VICTORY_DUELIST,
 		VICTORY_CLERIC,
+		VICTORY_DRUID,
+		VICTORY_RANDOM_HERO,
 		VICTORY_ALL_CLASSES         ( 103, BadgeType.GLOBAL ),
 		DEATH_FROM_ALL              ( 104, BadgeType.GLOBAL ),
 		BOSS_SLAIN_3_GLADIATOR,
@@ -191,6 +201,8 @@ public class Badges {
 		BOSS_SLAIN_3_MONK,
 		BOSS_SLAIN_3_PRIEST,
 		BOSS_SLAIN_3_PALADIN,
+		BOSS_SLAIN_3_SHAMAN,
+		BOSS_SLAIN_3_SYLVAN,
 		BOSS_SLAIN_3_ALL_SUBCLASSES ( 105, BadgeType.GLOBAL ),
 		BOSS_CHALLENGE_3            ( 106 ),
 		BOSS_CHALLENGE_4            ( 107 ),
@@ -198,6 +210,7 @@ public class Badges {
 		GAMES_PLAYED_4              ( 109, BadgeType.GLOBAL ),
 		HIGH_SCORE_4                ( 110 ),
 		CHAMPION_1                  ( 111 ),
+		VICTORY_RANDOM_RANDOM_HERO  ( 112 ),
 
 		//diamond
 		PACIFIST_ASCENT             ( 120 ),
@@ -207,7 +220,12 @@ public class Badges {
 		GAMES_PLAYED_5              ( 124, BadgeType.GLOBAL ),
 		HIGH_SCORE_5                ( 125 ),
 		CHAMPION_2                  ( 126 ),
-		CHAMPION_3                  ( 127 );
+		CHAMPION_3                  ( 127 ),
+		SUMMER,
+		AUTUMN,
+		WINTER,
+		SPRING,
+		SEASONS						( 113 );
 
 		public boolean meta;
 
@@ -807,6 +825,8 @@ public class Badges {
 		firstBossClassBadges.put(HeroClass.HUNTRESS, Badge.BOSS_SLAIN_1_HUNTRESS);
 		firstBossClassBadges.put(HeroClass.DUELIST, Badge.BOSS_SLAIN_1_DUELIST);
 		firstBossClassBadges.put(HeroClass.CLERIC, Badge.BOSS_SLAIN_1_CLERIC);
+		firstBossClassBadges.put(HeroClass.DRUID, Badge.BOSS_SLAIN_1_DRUID);
+		firstBossClassBadges.put(HeroClass.RANDOM, Badge.BOSS_SLAIN_1_RANDOM);
 	}
 
 	private static LinkedHashMap<HeroClass, Badge> victoryClassBadges = new LinkedHashMap<>();
@@ -817,6 +837,8 @@ public class Badges {
 		victoryClassBadges.put(HeroClass.HUNTRESS, Badge.VICTORY_HUNTRESS);
 		victoryClassBadges.put(HeroClass.DUELIST, Badge.VICTORY_DUELIST);
 		victoryClassBadges.put(HeroClass.CLERIC, Badge.VICTORY_CLERIC);
+		victoryClassBadges.put(HeroClass.DRUID, Badge.VICTORY_DRUID);
+		victoryClassBadges.put(HeroClass.RANDOM, Badge.VICTORY_RANDOM_HERO);
 	}
 
 	private static LinkedHashMap<HeroSubClass, Badge> thirdBossSubclassBadges = new LinkedHashMap<>();
@@ -833,6 +855,8 @@ public class Badges {
 		thirdBossSubclassBadges.put(HeroSubClass.MONK, Badge.BOSS_SLAIN_3_MONK);
 		thirdBossSubclassBadges.put(HeroSubClass.PRIEST, Badge.BOSS_SLAIN_3_PRIEST);
 		thirdBossSubclassBadges.put(HeroSubClass.PALADIN, Badge.BOSS_SLAIN_3_PALADIN);
+		thirdBossSubclassBadges.put(HeroSubClass.SHAMAN, Badge.BOSS_SLAIN_3_SHAMAN);
+		thirdBossSubclassBadges.put(HeroSubClass.SYLVAN, Badge.BOSS_SLAIN_3_SYLVAN);
 	}
 	
 	public static void validateBossSlain() {
@@ -955,6 +979,14 @@ public class Badges {
 			case CLERIC:
 				badge = Badge.MASTERY_CLERIC;
 				break;
+			case DRUID:
+				badge = Badge.MASTERY_DRUID;
+				break;
+			case RANDOM:
+				badge = Badge.MASTERY_RANDOM;
+				break;
+			default:
+				break;
 		}
 		
 		unlock(badge);
@@ -967,18 +999,21 @@ public class Badges {
 	public static void validateMageUnlock(){
 		if (Statistics.upgradesUsed >= 1 && !isUnlocked(Badge.UNLOCK_MAGE)){
 			displayBadge( Badge.UNLOCK_MAGE );
+			validateRandomUnlock();
 		}
 	}
 	
 	public static void validateRogueUnlock(){
 		if (Statistics.sneakAttacks >= 10 && !isUnlocked(Badge.UNLOCK_ROGUE)){
 			displayBadge( Badge.UNLOCK_ROGUE );
+			validateRandomUnlock();
 		}
 	}
 	
 	public static void validateHuntressUnlock(){
 		if (Statistics.thrownAttacks >= 10 && !isUnlocked(Badge.UNLOCK_HUNTRESS)){
 			displayBadge( Badge.UNLOCK_HUNTRESS );
+			validateRandomUnlock();
 		}
 	}
 
@@ -996,12 +1031,34 @@ public class Badges {
 					((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq(0) <= Dungeon.hero.STR()){
 				displayBadge(Badge.UNLOCK_DUELIST);
 			}
+			validateRandomUnlock();
 		}
 	}
 
 	public static void validateClericUnlock(){
 		if (!isUnlocked(Badge.UNLOCK_CLERIC)){
 			displayBadge( Badge.UNLOCK_CLERIC );
+			validateRandomUnlock();
+		}
+	}
+	
+	public static void validateDruidUnlock(){
+		if (!isUnlocked(Badge.UNLOCK_DRUID)){
+			displayBadge( Badge.UNLOCK_DRUID );
+			validateRandomUnlock();
+		}
+	}
+
+	public static void validateRandomUnlock(){
+		
+		if (Badges.isUnlocked(Badges.Badge.UNLOCK_MAGE)
+				&& Badges.isUnlocked(Badges.Badge.UNLOCK_ROGUE)
+				&& Badges.isUnlocked(Badges.Badge.UNLOCK_HUNTRESS)
+				&& Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST)
+				&& Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC)
+				&& Badges.isUnlocked(Badges.Badge.UNLOCK_DRUID)
+				&& !isUnlocked(Badge.UNLOCK_RANDOM)){
+			displayBadge( Badge.UNLOCK_RANDOM );
 		}
 	}
 	
@@ -1024,6 +1081,15 @@ public class Badges {
 				&& Dungeon.hero.subClass != null
 				&& Dungeon.hero.armorAbility != null){
 			badge = Badge.VICTORY_RANDOM;
+			local.add( badge );
+			displayBadge( badge );
+		}
+
+		if (Statistics.qualifiedForRandomVictoryBadge
+				&& Dungeon.hero.subClass != null
+				&& Dungeon.hero.armorAbility != null
+				&& Dungeon.hero.heroClass == HeroClass.RANDOM){
+			badge = Badge.VICTORY_RANDOM_RANDOM_HERO;
 			local.add( badge );
 			displayBadge( badge );
 		}
@@ -1303,6 +1369,13 @@ public class Badges {
 			leaveWorst( badges, prereqReplace );
 		}
 
+		if (!isUnlocked(Badge.SUMMER) &&
+				!isUnlocked(Badge.AUTUMN) &&
+				!isUnlocked(Badge.WINTER) &&
+				!isUnlocked(Badge.SPRING)) {
+			badges.remove(Badge.SEASONS);
+		}
+
 		for (Badge[] tierReplace : tierBadgeReplacements){
 			leaveWorst( badges, tierReplace );
 		}
@@ -1375,7 +1448,7 @@ public class Badges {
 		} else if (badge == Badge.BOSS_SLAIN_3_ALL_SUBCLASSES){
 
 			for (HeroSubClass cls : HeroSubClass.values()){
-				if (cls == HeroSubClass.NONE) continue;
+				if (cls == HeroSubClass.NONE ||cls == HeroSubClass.RANDOMSUB1) continue;
 				result += "\n";
 				if (isUnlocked(thirdBossSubclassBadges.get(cls)))   result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                                result += Messages.titleCase(cls.title()) ;
@@ -1386,4 +1459,49 @@ public class Badges {
 
 		return null;
 	}
+
+    public static void validateSummer() {
+        Badge badge = Badge.SUMMER;
+		if (!isUnlocked( badge )) {
+			unlock( badge );
+		}
+		validateSeasons();
+    }
+	
+    public static void validateAutumn() {
+        Badge badge = Badge.AUTUMN;
+		if (!isUnlocked( badge )) {
+			unlock( badge );
+		}
+		validateSeasons();
+    }
+	
+    public static void validateWinter() {
+        Badge badge = Badge.WINTER;
+		if (!isUnlocked( badge )) {
+			unlock( badge );
+		}
+		validateSeasons();
+    }
+	
+    public static void validateSpring() {
+        Badge badge = Badge.SPRING;
+		if (!isUnlocked( badge )) {
+			unlock(badge);
+		}
+		validateSeasons();
+    }
+
+    public static void validateSeasons() {
+		if (isUnlocked( Badge.SUMMER ) &&
+				isUnlocked( Badge.AUTUMN ) &&
+				isUnlocked( Badge.WINTER ) &&
+				isUnlocked( Badge.SPRING)) {
+
+        	Badge badge = Badge.SEASONS;
+			if (!isUnlocked( badge )) {
+				displayBadge( badge );
+			}
+		}
+    }
 }

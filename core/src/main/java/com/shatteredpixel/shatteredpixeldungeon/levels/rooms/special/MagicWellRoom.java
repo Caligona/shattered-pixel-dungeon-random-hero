@@ -47,7 +47,6 @@ public class MagicWellRoom extends SpecialRoom {
 		Point c = center();
 		Painter.set( level, c.x, c.y, Terrain.WELL );
 		
-		@SuppressWarnings("unchecked")
 		Class<? extends WellWater> waterClass =
 			overrideWater != null ?
 			overrideWater :

@@ -518,7 +518,6 @@ public class YogDzewa extends Mob {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void die( Object cause ) {
 

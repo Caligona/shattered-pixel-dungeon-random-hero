@@ -38,6 +38,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicalSight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
@@ -52,6 +54,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.summons.SpiritRat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineSense;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollGeomancer;
@@ -1185,6 +1188,24 @@ public abstract class Level implements Bundlable {
 				}
 			}
 
+			if ( (map[ch.pos] == Terrain.FURROWED_GRASS || map[ch.pos] == Terrain.HIGH_GRASS)
+					&& ch == Dungeon.hero && Dungeon.hero.hasTalent(Talent.NATURES_PASSAGE)
+					&& ch.buff(Talent.NaturesPassageCooldown.class) == null){
+				GameScene.updateMap(ch.pos);
+				Buff.affect(ch, Talent.NaturesPassageCooldown.class, 15f - 5f*Dungeon.hero.pointsInTalent(Talent.NATURES_PASSAGE));
+				Buff.affect(ch, Haste.class, 1f);
+			}
+
+			if ( (map[ch.pos] == Terrain.FURROWED_GRASS || map[ch.pos] == Terrain.HIGH_GRASS || map[ch.pos] == Terrain.GRASS)
+					&& ch == Dungeon.hero && Dungeon.hero.hasTalent(Talent.ENDURING_BOND)
+					&& Dungeon.hero.heroClass != HeroClass.DRUID
+					&& !Dungeon.hero.hasDruidAcorn
+					&& ch.buff(Talent.EnduringBondCooldown.class) == null){
+				GameScene.updateMap(ch.pos);
+				Buff.affect(ch, Talent.EnduringBondCooldown.class, 20f);
+				Buff.affect(ch, Healing.class).setHeal(Dungeon.hero.pointsInTalent(Talent.ENDURING_BOND), 0, 1);
+			}
+
 			if ( (map[ch.pos] == Terrain.GRASS || map[ch.pos] == Terrain.EMBERS)
 					&& ch == Dungeon.hero && Dungeon.hero.hasTalent(Talent.REJUVENATING_STEPS)
 					&& ch.buff(Talent.RejuvenatingStepsCooldown.class) == null){
@@ -1495,6 +1516,7 @@ public abstract class Level implements Bundlable {
 				if (m instanceof WandOfWarding.Ward
 						|| m instanceof WandOfRegrowth.Lotus
 						|| m instanceof SpiritHawk.HawkAlly
+						|| m instanceof SpiritRat
 						|| m.buff(PowerOfMany.PowerBuff.class) != null){
 					if (m.fieldOfView == null || m.fieldOfView.length != length()){
 						m.fieldOfView = new boolean[length()];

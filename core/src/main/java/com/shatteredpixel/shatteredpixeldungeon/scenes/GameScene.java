@@ -770,6 +770,12 @@ public class GameScene extends PixelScene {
 			GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_DIEING);
 		}
 
+		if (InterlevelScene.rand_message != null) {
+			GLog.newLine();
+			GLog.p(InterlevelScene.rand_message);
+			InterlevelScene.rand_message = null;
+		}
+
 		TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
 		if (cata != null && cata.hasRolledTrinkets()){
 			addToFront(new TrinketCatalyst.WndTrinket(cata));
@@ -1580,6 +1586,20 @@ public class GameScene extends PixelScene {
 			protected void onClick() {
 				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
 				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+				
+				if (Dungeon.talentT1_1 != Talent.UNKNOWN) {
+					Dungeon.talentT1_1 = Talent.UNKNOWN;
+					Dungeon.talentT1_2 = Talent.UNKNOWN;
+					Dungeon.talentT1_3 = Talent.UNKNOWN;
+					Dungeon.talentT1_4 = Talent.UNKNOWN;
+					Dungeon.talentT2_1 = Talent.UNKNOWN;
+					Dungeon.talentT2_2 = Talent.UNKNOWN;
+					Dungeon.talentT2_3 = Talent.UNKNOWN;
+					Dungeon.talentT2_4 = Talent.UNKNOWN;
+					Dungeon.talentT2_5 = Talent.UNKNOWN;
+					Dungeon.talentT3_1 = Talent.UNKNOWN;
+					Dungeon.talentT3_2 = Talent.UNKNOWN;
+				}
 				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
 			}
 

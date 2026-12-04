@@ -101,7 +101,6 @@ public abstract class Scroll extends Item {
 		defaultAction = AC_READ;
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static void initLabels() {
 		handler = new ItemStatusHandler<>( (Class<? extends Scroll>[])Generator.Category.SCROLL.classes, runes );
 	}
@@ -130,7 +129,6 @@ public abstract class Scroll extends Item {
 		handler.saveClassesSelectively( bundle, classes );
 	}
 
-	@SuppressWarnings("unchecked")
 	public static void restore( Bundle bundle ) {
 		handler = new ItemStatusHandler<>( (Class<? extends Scroll>[])Generator.Category.SCROLL.classes, runes, bundle );
 	}

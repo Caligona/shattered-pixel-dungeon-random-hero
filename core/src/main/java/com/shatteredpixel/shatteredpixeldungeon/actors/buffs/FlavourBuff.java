@@ -33,6 +33,12 @@ public class FlavourBuff extends Buff {
 	}
 
 	@Override
+	public boolean actInStasis() {
+		detach();
+		return true;
+	}
+
+	@Override
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns());
 	}

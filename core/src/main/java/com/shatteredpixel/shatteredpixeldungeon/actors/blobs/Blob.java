@@ -251,7 +251,6 @@ public class Blob extends Actor {
 		return seed(cell, amount, type, Dungeon.level);
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static<T extends Blob> T seed( int cell, int amount, Class<T> type, Level level ) {
 		
 		T gas = (T)level.blobs.get( type );

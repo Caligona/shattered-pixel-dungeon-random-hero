@@ -297,7 +297,13 @@ public abstract class Actor implements Bundlable {
 					doNext = false;
 					current = null;
 				} else {
-					doNext = acting.act();
+					if (acting instanceof Buff
+							&& ((Buff) acting).target != null
+							&& ((Buff) acting).target.isInStasis()) {
+						doNext = ((Buff) acting).actInStasis();
+					} else {
+						doNext = acting.act();
+					}
 					if (doNext && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
 						doNext = false;
 						current = null;

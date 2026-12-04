@@ -29,6 +29,10 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.summons.SpiritRat;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.summons.SpiritTurtle;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.summons.SquirrelSummon.SquirrelBond;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.ShadowBox;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -46,6 +50,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndError;
@@ -110,6 +115,7 @@ public class InterlevelScene extends PixelScene {
 	private float waitingTime;
 
 	public static int lastRegion = -1;
+	public static String rand_message = null;
 
 	private RectF insets;
 
@@ -647,6 +653,7 @@ public class InterlevelScene extends PixelScene {
 			Level level = Dungeon.newLevel();
 			Dungeon.switchLevel( level, -1 );
 		} else {
+			stasisAcornSummonOnFloorChange();
 			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
@@ -675,6 +682,7 @@ public class InterlevelScene extends PixelScene {
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
 	private void fall() throws IOException {
 		
+		stasisAcornSummonOnFloorChange();
 		Mob.holdAllies( Dungeon.level );
 		
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
@@ -691,6 +699,7 @@ public class InterlevelScene extends PixelScene {
 	}
 
 	private void ascend() throws IOException {
+		stasisAcornSummonOnFloorChange();
 		if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
@@ -715,6 +724,7 @@ public class InterlevelScene extends PixelScene {
 	}
 	
 	private void returnTo() throws IOException {
+		stasisAcornSummonOnFloorChange();
 		Mob.holdAllies( Dungeon.level );
 		Dungeon.saveAll();
 
@@ -747,7 +757,7 @@ public class InterlevelScene extends PixelScene {
 	}
 	
 	private void resurrect() {
-		
+		stasisAcornSummonOnFloorChange();
 		Mob.holdAllies( Dungeon.level );
 
 		Level level;
@@ -803,13 +813,21 @@ public class InterlevelScene extends PixelScene {
 	}
 
 	private void reset() throws IOException {
-		
+		stasisAcornSummonOnFloorChange();
 		Mob.holdAllies( Dungeon.level );
 
 		SpecialRoom.resetPitRoom(Dungeon.depth+1);
 
 		Level level = Dungeon.newLevel();
 		Dungeon.switchLevel( level, level.entrance() );
+	}
+
+	private void stasisAcornSummonOnFloorChange() {
+		if (Dungeon.hero == null) return;
+		SquirrelBond bond = Dungeon.hero.buff(SquirrelBond.class);
+		if (bond != null && bond.squirrel() instanceof SpiritRat) {
+			((SpiritRat) bond.squirrel()).putInStasisOnFloorChange();
+		}
 	}
 	
 	@Override
