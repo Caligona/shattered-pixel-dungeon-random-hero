@@ -36,7 +36,7 @@ public class SpiritTurtleSprite extends MobSprite {
 		idle = new Animation( 2, true );
 		idle.frames( frames, 32, 32, 32, 33 );
 
-		run = new Animation( 10, true );
+		run = new Animation( 5, false );
 		run.frames( frames, 38, 39, 40, 41, 42 );
 
 		attack = new Animation( 15, false );
@@ -47,4 +47,17 @@ public class SpiritTurtleSprite extends MobSprite {
 
 		play( idle );
 	}
+	
+	@Override
+	public void onComplete( Animation anim ) {
+		super.onComplete( anim );
+		if (anim == run && curAnim == run) {
+			if (isMoving) {
+				play( run, true );
+			} else {
+				idle();
+			}
+		}
+	}
+
 }

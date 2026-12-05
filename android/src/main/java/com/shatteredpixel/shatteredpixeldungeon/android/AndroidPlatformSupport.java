@@ -21,40 +21,54 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.android;
 
-import android.app.Activity;
-import android.content.ContentResolver;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.watabou.noosa.Game;
+import com.watabou.utils.PlatformSupport;
+import com.watabou.utils.RectF;
 import android.content.Context;
-import android.content.Intent;
-import android.content.UriPermission;
 import android.content.pm.ActivityInfo;
-import android.database.Cursor;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
-import android.net.Uri;
+import android.app.Activity;
 import android.os.Build;
-import android.provider.DocumentsContract;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.UriPermission;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.DocumentsContract;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidEventListener;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
-import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.watabou.noosa.Game;
-import com.watabou.utils.PlatformSupport;
-import com.watabou.utils.RectF;
-
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.graphics.Rect;
+import android.net.ConnectivityManager;
+import android.os.Build;
+import android.view.DisplayCutout;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.watabou.noosa.Game;
+import com.watabou.utils.PlatformSupport;
+import com.watabou.utils.RectF;
+
 
 public class AndroidPlatformSupport extends PlatformSupport {
 	
