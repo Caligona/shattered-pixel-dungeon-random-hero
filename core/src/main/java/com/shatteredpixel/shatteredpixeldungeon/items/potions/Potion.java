@@ -198,7 +198,7 @@ public class Potion extends Item {
 			return false;
 		}
 
-		if (identifyOnPickup && Random.Float() < 0.05f * Dungeon.hero.pointsInTalent(Talent.BOTANIST_INTUITION)) {
+		if (identifyOnPickup && Random.Float() < 0.15f * Dungeon.hero.pointsInTalent(Talent.BOTANIST_INTUITION)) {
 			identify(true);
 		}
 		hasBeenPickedUp = true;
