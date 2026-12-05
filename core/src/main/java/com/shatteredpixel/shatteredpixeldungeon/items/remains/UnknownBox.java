@@ -20,7 +20,7 @@ public class UnknownBox extends RemainsItem {
 
     @Override
     protected void doEffect(Hero hero) {
-        int effect = (int)(Math.random()*6);
+        int effect = (int)(Math.random()*7);
         if (effect == 0) {
             new SealShard().doEffect(hero);
             GLog.h(Messages.get("items.remains.unknown_box.warrior"));
@@ -39,6 +39,9 @@ public class UnknownBox extends RemainsItem {
         } else if (effect == 5) {
             new TornPage().doEffect(hero);
             GLog.h(Messages.get("items.remains.unknown_box.cleric"));
+        } else if (effect == 6) {
+            new MossyFang().doEffect(hero);
+            GLog.h(Messages.get("items.remains.unknown_box.druid"));
         }
     }
 }
