@@ -58,7 +58,7 @@ public class SquirrelSummon extends DirectableAlly {
 
 	@Override
 	public int attackProc(Char enemy, int damage) {
-    	if (Dungeon.hero != null && enemy != null && Dungeon.hero.hasTalent(Talent.MARKED_PREY)) {
+    	if (Dungeon.hero != null && enemy != null && Dungeon.hero.hasTalent(Talent.MARKED_PREY) && enemy.isAlive()) {
         	Buff.prolong(Dungeon.hero, MarkedPreyTracker.class, 5f).object = enemy.id();
     	}
     	return super.attackProc(enemy, damage);
