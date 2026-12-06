@@ -845,7 +845,6 @@ public class HeroSelectScene extends PixelScene {
 							} while (!randomCls.isUnlocked());
 							setSelectedHero(randomCls);
 							GamesInProgress.randomizedClass = true;
-							startRun();
 						}
 						
 					}
@@ -937,6 +936,7 @@ public class HeroSelectScene extends PixelScene {
 							}
 							SPDSettings.challenges(mask);
 							challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							ShatteredPixelDungeon.scene().addToFront(new WndChallenges(mask, false));
 						}
 
 						if (chkHero.checked()){
@@ -949,7 +949,6 @@ public class HeroSelectScene extends PixelScene {
 						} else {
 							setSelectedHero(GamesInProgress.selectedClass);
 						}
-						startRun();
 					}
 				};
 				btnConfirm.setRect(0, 64, 60, 16);
