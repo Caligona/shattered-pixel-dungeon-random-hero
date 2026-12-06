@@ -1132,6 +1132,10 @@ public abstract class Char extends Actor {
 					&& ch.buff(Talent.DeadlyFollowupTracker.class).object == id()){
 				ch.buff(Talent.DeadlyFollowupTracker.class).detach();
 			}
+			if (ch.buff(Talent.MarkedPreyTracker.class) != null
+					&& ch.buff(Talent.MarkedPreyTracker.class).object == id()){
+				ch.buff(Talent.MarkedPreyTracker.class).detach();
+			}
 		}
 	}
 	
