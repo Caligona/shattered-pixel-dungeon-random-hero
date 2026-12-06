@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.MarkedPreyTracker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight.CharAwareness;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
@@ -190,12 +191,14 @@ public class SquirrelSummon extends DirectableAlly {
 	public static class SquirrelBond extends Buff {
 
 		private static final String SQUIRREL = "squirrel";
+		private static final String SQUIRREL_ID = "squirrel_id";
 		private static final String IN_STASIS = "in_stasis";
 		private static final String CHARGE_INTERVAL = "charge_interval";
 		private static final String TURNS_TO_CHARGE = "turns_to_charge";
 		private static final String STASIS_HEAL = "stasis_heal";
 
 		private SquirrelSummon squirrel;
+		private int squirrelID;
 		private boolean inStasis;
 		private int chargeInterval = 10;
 		private int turnsToCharge = 10;
@@ -207,6 +210,20 @@ public class SquirrelSummon extends DirectableAlly {
 		}
 
 		public SquirrelSummon squirrel() {
+			if (squirrel == null && squirrelID != 0) {
+				Actor actor = Actor.findById(squirrelID);
+				if (actor instanceof SquirrelSummon) {
+					squirrel = (SquirrelSummon) actor;
+				}
+				if (squirrel == null && Dungeon.level != null) {
+					for (Mob mob : Dungeon.level.mobs) {
+						if (mob.id() == squirrelID && mob instanceof SquirrelSummon) {
+							squirrel = (SquirrelSummon) mob;
+							break;
+						}
+					}
+				}
+			}
 			return squirrel;
 		}
 
@@ -222,8 +239,9 @@ public class SquirrelSummon extends DirectableAlly {
 		@Override
 		public String desc() {
 			String desc = super.desc();
-			if (inStasis && squirrel != null) {
-				desc += "\n\n" + Messages.get(this, "desc_health", squirrel.HP, squirrel.HT);
+			SquirrelSummon storedSquirrel = squirrel();
+			if (inStasis && storedSquirrel != null) {
+				desc += "\n\n" + Messages.get(this, "desc_health", storedSquirrel.HP, storedSquirrel.HT);
 			} else {
 				desc += "\n\n" + Messages.get(this, "desc_time", turnsToCharge);
 			}
@@ -231,45 +249,49 @@ public class SquirrelSummon extends DirectableAlly {
 		}
 
 		public void bind(SquirrelSummon newSquirrel, int chargeInterval) {
-			if (this.squirrel != null && inStasis && this.squirrel != newSquirrel) {
-				newSquirrel.HP = Math.min(this.squirrel.HP, newSquirrel.HT);
-				for (Buff buff : this.squirrel.buffs()) {
+			SquirrelSummon existingSquirrel = squirrel();
+			if (existingSquirrel != null && inStasis && existingSquirrel != newSquirrel) {
+				newSquirrel.HP = Math.min(existingSquirrel.HP, newSquirrel.HT);
+				for (Buff buff : existingSquirrel.buffs()) {
 					buff.detach();
 				}
 			}
 			this.squirrel = newSquirrel;
+			squirrelID = newSquirrel.id();
 			this.chargeInterval = chargeInterval;
 			turnsToCharge = chargeInterval;
 			inStasis = false;
 		}
 
 		public void release(int pos, int chargeInterval) {
-			if (squirrel == null) return;
+			SquirrelSummon storedSquirrel = squirrel();
+			if (storedSquirrel == null) return;
 
 			this.chargeInterval = chargeInterval;
 			turnsToCharge = chargeInterval;
 			inStasis = false;
-			squirrel.pos = pos;
-			squirrel.followHero();
+			storedSquirrel.pos = pos;
+			storedSquirrel.followHero();
 
-			GameScene.add(squirrel);
-			Dungeon.level.occupyCell(squirrel);
-			ScrollOfTeleportation.appear(squirrel, pos);
+			GameScene.add(storedSquirrel);
+			Dungeon.level.occupyCell(storedSquirrel);
+			ScrollOfTeleportation.appear(storedSquirrel, pos);
 			Dungeon.observe();
 			GameScene.updateFog();
 		}
 
 		public void putInStasis() {
-			if (inStasis || squirrel == null) return;
+			SquirrelSummon storedSquirrel = squirrel();
+			if (inStasis || storedSquirrel == null) return;
 
 			inStasis = true;
 
-			Actor.remove(squirrel);
-			squirrel.clearTime();
-			Dungeon.level.mobs.remove(squirrel);
-			if (squirrel.sprite != null) {
-				squirrel.sprite.killAndErase();
-				squirrel.sprite = null;
+			Actor.remove(storedSquirrel);
+			storedSquirrel.clearTime();
+			Dungeon.level.mobs.remove(storedSquirrel);
+			if (storedSquirrel.sprite != null) {
+				storedSquirrel.sprite.killAndErase();
+				storedSquirrel.sprite = null;
 			}
 
 			Dungeon.observe();
@@ -278,6 +300,7 @@ public class SquirrelSummon extends DirectableAlly {
 
 		public void onDeath() {
 			squirrel = null;
+			squirrelID = 0;
 			detach();
 			if (Dungeon.hero != null) {
 				float duration = 30 - 5f*Dungeon.hero.pointsInTalent(Talent.SWIFT_REBIRTH); 
@@ -287,32 +310,33 @@ public class SquirrelSummon extends DirectableAlly {
 
 		@Override
 		public boolean act() {
-			if (squirrel == null || !squirrel.isAlive()) {
+			SquirrelSummon storedSquirrel = squirrel();
+			if (storedSquirrel == null || !storedSquirrel.isAlive()) {
 				detach();
 				return true;
 			}
 
-			squirrel.scaleToHeroLevel();
+			storedSquirrel.scaleToHeroLevel();
 
 			if (inStasis) {
-				for (Buff buff : squirrel.buffs()) {
+				for (Buff buff : storedSquirrel.buffs()) {
 					Actor.add(buff);
 				}
 
 				DruidAcorn acorn = Dungeon.hero.belongings.getItem(DruidAcorn.class);
 				float percent = 1 / (30 - 5f * Dungeon.hero.pointsInTalent(Talent.SWIFT_REBIRTH));
-				if (squirrel.HP < squirrel.HT && acorn != null && acorn.isEquipped(Dungeon.hero)) {
-					stasisHeal += squirrel.HT * percent;
+				if (storedSquirrel.HP < storedSquirrel.HT && acorn != null && acorn.isEquipped(Dungeon.hero)) {
+					stasisHeal += storedSquirrel.HT * percent;
 					int heal = (int) stasisHeal;
 					if (heal > 0) {
-						squirrel.HP = Math.min(squirrel.HT, squirrel.HP + heal);
+						storedSquirrel.HP = Math.min(storedSquirrel.HT, storedSquirrel.HP + heal);
 						stasisHeal -= heal;
 					}
-				} else if (squirrel.HP < squirrel.HT && acorn != null && !acorn.isEquipped(Dungeon.hero) && Dungeon.hero.hasTalent(Talent.LIGHT_GROWING)) {
-					stasisHeal += squirrel.HT * (percent * 0.25f * Dungeon.hero.pointsInTalent(Talent.LIGHT_GROWING));
+				} else if (storedSquirrel.HP < storedSquirrel.HT && acorn != null && !acorn.isEquipped(Dungeon.hero) && Dungeon.hero.hasTalent(Talent.LIGHT_GROWING)) {
+					stasisHeal += storedSquirrel.HT * (percent * 0.25f * Dungeon.hero.pointsInTalent(Talent.LIGHT_GROWING));
 					int heal = (int) stasisHeal;
 					if (heal > 0) {
-						squirrel.HP = Math.min(squirrel.HT, squirrel.HP + heal);
+						storedSquirrel.HP = Math.min(storedSquirrel.HT, storedSquirrel.HP + heal);
 						stasisHeal -= heal;
 					}
 				} else{
@@ -334,7 +358,16 @@ public class SquirrelSummon extends DirectableAlly {
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
-			if (squirrel != null) bundle.put(SQUIRREL, squirrel);
+			SquirrelSummon storedSquirrel = squirrel();
+			if (storedSquirrel != null) {
+				if (inStasis) {
+					bundle.put(SQUIRREL, storedSquirrel);
+				} else {
+					bundle.put(SQUIRREL_ID, storedSquirrel.id());
+				}
+			} else if (squirrelID != 0) {
+				bundle.put(SQUIRREL_ID, squirrelID);
+			}
 			bundle.put(IN_STASIS, inStasis);
 			bundle.put(CHARGE_INTERVAL, chargeInterval);
 			bundle.put(TURNS_TO_CHARGE, turnsToCharge);
@@ -344,8 +377,16 @@ public class SquirrelSummon extends DirectableAlly {
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			if (bundle.contains(SQUIRREL)) squirrel = (SquirrelSummon) bundle.get(SQUIRREL);
 			inStasis = bundle.getBoolean(IN_STASIS);
+			squirrelID = bundle.getInt(SQUIRREL_ID);
+			if (bundle.contains(SQUIRREL)) {
+				SquirrelSummon restoredSquirrel = (SquirrelSummon) bundle.get(SQUIRREL);
+				if (inStasis) {
+					squirrel = restoredSquirrel;
+				} else if (restoredSquirrel != null) {
+					squirrelID = restoredSquirrel.id();
+				}
+			}
 			chargeInterval = bundle.getInt(CHARGE_INTERVAL);
 			turnsToCharge = bundle.getInt(TURNS_TO_CHARGE);
 			stasisHeal = bundle.getFloat(STASIS_HEAL);

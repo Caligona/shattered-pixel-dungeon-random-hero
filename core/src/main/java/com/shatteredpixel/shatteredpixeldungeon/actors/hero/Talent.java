@@ -1014,20 +1014,20 @@ public enum Talent {
 				dmg = Math.round(dmg * (1.0f + .1f*hero.pointsInTalent(DEADLY_FOLLOWUP)));
 			}
 		}
-		if (hero.hasTalent(MARKED_PREY) && hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn && hero.buff(MarkedPreyCooldown.class) == null){
-			Buff.prolong(hero, MarkedPreyTracker.class, 5f).object = enemy.id();
-		} else if (hero.buff(MarkedPreyTracker.class) != null
-				&& hero.buff(MarkedPreyTracker.class).object == enemy.id()){
+		if (hero.buff(MarkedPreyTracker.class) != null
+				&& hero.buff(MarkedPreyTracker.class).object == enemy.id() && enemy.isAlive()){
 			dmg += Random.IntRange(hero.pointsInTalent(Talent.MARKED_PREY) , 2);
 			hero.buff(MarkedPreyTracker.class).detach();
 			if (hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn) {
 				Buff.affect(hero, MarkedPreyCooldown.class, 20f);
-			}
+			} 
+		} else if (hero.hasTalent(MARKED_PREY) && hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn && hero.buff(MarkedPreyCooldown.class) == null){
+			Buff.prolong(hero, MarkedPreyTracker.class, 5f).object = enemy.id();
 		}
 
 		return dmg;
 	}
-	public static class SwiftRebirthCooldown extends FlavourBuff{
+	public static class SwiftRebirthCooldown extends Buff{
 		{ type = Buff.buffType.POSITIVE; }
 
    		private int levelsLeft;

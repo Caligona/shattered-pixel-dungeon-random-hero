@@ -149,6 +149,8 @@ public enum HeroClass {
 
 		hero.FirstTalkRatKing = true;
 
+		new TengusMask().collect();
+		new PotionOfExperience().quantity(12).collect();
 		new ScrollOfIdentify().identify();
 
 		switch (this) {
