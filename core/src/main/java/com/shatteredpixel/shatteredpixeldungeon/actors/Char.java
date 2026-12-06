@@ -729,7 +729,7 @@ public abstract class Char extends Actor {
 			blight.proc(enemy);
 		}
 		PotionEmpower empower = Dungeon.hero == null ? null : Dungeon.hero.buff(PotionEmpower.class);
-		if (empower != null && this.alignment == Alignment.ALLY){
+		if (empower != null && this.alignment == Alignment.ALLY && this != Dungeon.hero){
 			damage += 4;
 			empower.use();
 		}

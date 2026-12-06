@@ -848,9 +848,7 @@ public enum Talent {
 		}
 		if (hero.hasTalent(LIQUID_FEROCITY)){
 			// 2/3 empowered ally attacks
-			if (hero.heroClass == HeroClass.DRUID || hero.hasDruidAcorn){
-				Buff.affect(hero, PotionEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(LIQUID_FEROCITY))));
-			}
+			Buff.affect(hero, PotionEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(LIQUID_FEROCITY))));
 		}
 	}
 
@@ -1024,7 +1022,7 @@ public enum Talent {
 			dmg += Random.IntRange(hero.pointsInTalent(Talent.MARKED_PREY) , 2);
 			hero.buff(MarkedPreyTracker.class).detach();
 			if (hero.heroClass != HeroClass.DRUID && !hero.hasDruidAcorn) {
-				Buff.affect(hero, MarkedPreyCooldown.class, 10f);
+				Buff.affect(hero, MarkedPreyCooldown.class, 20f);
 			}
 		}
 

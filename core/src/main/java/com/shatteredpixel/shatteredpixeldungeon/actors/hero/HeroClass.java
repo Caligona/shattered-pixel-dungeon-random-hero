@@ -696,11 +696,11 @@ public enum HeroClass {
 		} else if (randomAbilityChoice2 == 12) {
 			hero.ability2 = new Feint();
 		} else if (randomAbilityChoice2 == 13) {
-			hero.ability1 = new ArticBlast();
+			hero.ability2 = new ArticBlast();
 		} else if (randomAbilityChoice2 == 14) {
-			hero.ability1 = new AutumnalBlight();
+			hero.ability2 = new AutumnalBlight();
 		} else if (randomAbilityChoice2 == 15) {
-			hero.ability1 = new SpringBlossom();
+			hero.ability2 = new SpringBlossom();
 		} else if (randomAbilityChoice2 == 16) {
 			if (hero.hasSacredBook) {
 				hero.ability2 = new AscendedForm();
@@ -742,11 +742,11 @@ public enum HeroClass {
 		} else if (randomAbilityChoice3 == 12) {
 			hero.ability3 = new Feint();
 		} else if (randomAbilityChoice3 == 13) {
-			hero.ability1 = new ArticBlast();
+			hero.ability3 = new ArticBlast();
 		} else if (randomAbilityChoice3 == 14) {
-			hero.ability1 = new AutumnalBlight();
+			hero.ability3 = new AutumnalBlight();
 		} else if (randomAbilityChoice3 == 15) {
-			hero.ability1 = new SpringBlossom();
+			hero.ability3 = new SpringBlossom();
 		} else if (randomAbilityChoice3 == 16) {
 			if (hero.hasSacredBook) {
 				hero.ability3 = new AscendedForm();
