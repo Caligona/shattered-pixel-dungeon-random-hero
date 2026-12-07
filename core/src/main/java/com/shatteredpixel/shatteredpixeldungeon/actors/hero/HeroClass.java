@@ -491,7 +491,7 @@ public enum HeroClass {
 				Dungeon.quickslot.setSlot(0, knives);
 			} else if (throwingChoice == 4) {
 				ThrowingSpike spikes = new ThrowingSpike();
-				spikes.identify().collect();
+				spikes.quantity(2).identify().collect();
 				Dungeon.quickslot.setSlot(0, spikes);
 			}
 		}

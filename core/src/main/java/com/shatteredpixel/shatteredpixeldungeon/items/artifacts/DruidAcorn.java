@@ -92,10 +92,11 @@ public class DruidAcorn extends Artifact {
 	@Override
 	public boolean collect( Bag container ) {
 		if (super.collect(container)){
-			if (container.owner instanceof Hero
-					&& passiveBuff == null
-					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_GROWING)){
-				activate((Hero) container.owner);
+			if (container.owner instanceof Hero){
+				Hero hero = (Hero) container.owner;
+				if (passiveBuff == null && hero.hasTalent(Talent.LIGHT_GROWING)){
+					activate(hero);
+				}
 			}
 			return true;
 		} else{
