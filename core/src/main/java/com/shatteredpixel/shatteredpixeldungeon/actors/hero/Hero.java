@@ -509,7 +509,7 @@ public class Hero extends Char {
 			Buff.affect( this, Combo.class ).hit( enemy );
 		}
 
-		if (hit && heroClass == HeroClass.DUELIST && wasEnemy){
+		if (hit && (heroClass == HeroClass.DUELIST || canUseWeaponAbility) && wasEnemy){
 			Buff.affect( this, Sai.ComboStrikeTracker.class).addHit( attackTarget );
 		}
 
@@ -907,11 +907,11 @@ public class Hero extends Char {
 		
 		if (hasTalent(Talent.NATURES_EMBRACE)) {
 			int barkskin = Talent.NatureEmbraceTracker(pos);
-			barkskin = Math.min(barkskin, 1 +1*pointsInTalent(Talent.NATURES_EMBRACE));
+			barkskin = Math.min(barkskin, 1*pointsInTalent(Talent.NATURES_EMBRACE));
 			if (barkskin > 0) {
 				// because it will reduce by 1 turn before ennemy attacks and would du useless when 1
 				barkskin = barkskin + 1;
-				Barkskin.conditionallyAppend(this, barkskin, 1);
+				Barkskin.conditionallyAppend(this, barkskin, 2);
 			}
 		}
 		
@@ -2458,7 +2458,7 @@ public class Hero extends Char {
 			Buff.affect( this, Combo.class ).hit(attackTarget);
 		}
 
-		if (hit && heroClass == HeroClass.DUELIST && wasEnemy){
+		if (hit && (heroClass == HeroClass.DUELIST || canUseWeaponAbility) && wasEnemy){
 			Buff.affect( this, Sai.ComboStrikeTracker.class).addHit( attackTarget );
 		}
 
