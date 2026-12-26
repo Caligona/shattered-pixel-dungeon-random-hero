@@ -86,7 +86,6 @@ public class AndroidCrashHandler extends Activity {
 		}
 
 		String appName = this.getApplicationInfo().nonLocalizedLabel.toString();
-		String devMailAddress = com.shatteredpixel.shatteredpixeldungeon.android.BuildConfig.EMAIL;
 
 		Throwable error = (Throwable) getIntent().getSerializableExtra(EXCEPTION);
 
@@ -96,12 +95,10 @@ public class AndroidCrashHandler extends Activity {
 
 		String fullMessage;
 		if (type == TYPE_CRASH) {
-			fullMessage = appName + " has run into an error it cannot recover from and has crashed, sorry about that!\n\n" +
-					"If you could, please email this error message to the developer (" + devMailAddress + "):";
+			fullMessage = appName + " has run into an error it cannot recover from and has crashed, sorry about that!";
 		} else { //type == TYPE_NATIVES
 			fullMessage = appName + " failed to access some of its internal code and cannot start!\n\n" +
-					"Try downloading the game from an official source if you haven't already.\n" +
-					"If you're sure you have, you can email this error message to the developer (" + devMailAddress + "):";
+					"Try downloading the game from an official source if you haven't already.";
 		}
 
 		String gameProperties = "Package: " + getPackageName();
@@ -186,7 +183,6 @@ public class AndroidCrashHandler extends Activity {
 			public void onClick(View v) {
 				Intent intent = new Intent(Intent.ACTION_SENDTO);
 				intent.setData(Uri.parse("mailto:"));
-				intent.putExtra(Intent.EXTRA_EMAIL, devMailAddress);
 				String subject = "Error report for " + appName;
 				intent.putExtra(Intent.EXTRA_TITLE, subject);
 				intent.putExtra(Intent.EXTRA_SUBJECT, subject);
