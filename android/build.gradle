@@ -23,7 +23,6 @@ android {
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
 
-        buildConfigField "String", "EMAIL", '"' + appDevEmail + '"'
     }
 
     buildTypes {
