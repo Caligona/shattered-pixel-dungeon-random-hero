@@ -464,8 +464,8 @@ public class Notes {
 				case SPECIFIC_ITEM:
 					Item item = (Item) Reflection.newInstance(itemClass);
 					if (item.isIdentified() && item.icon != -1) {
-						Image secondIcon = new Image(Assets.Sprites.ITEM_ICONS);
-						secondIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
+						Image secondIcon = new Image(ItemSpriteSheet.Icons.getTex(item.icon));
+						secondIcon.frame(ItemSpriteSheet.Icons.getFrame(item.icon));
 						return secondIcon;
 					}
 					return null;

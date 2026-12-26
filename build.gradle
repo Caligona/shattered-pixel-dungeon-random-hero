@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.3'
+        classpath 'com.android.tools.build:gradle:9.4.1'
     }
 }
 
@@ -15,8 +15,8 @@ allprojects {
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeonwithrandomhero'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 932
-        appVersionName = '4.0.3-random'
+        appVersionCode = 937
+        appVersionName = '4.0.4-random'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
