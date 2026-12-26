@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DruidAcorn;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword;
@@ -94,6 +95,9 @@ public class VaultMirror extends NPC {
 					reward = new HolyTome().upgrade(8).identify(false);
 					((HolyTome) reward).directCharge(8);
 					break;
+				case DRUID:
+					reward = new DruidAcorn().upgrade(8).identify(false);
+					((DruidAcorn) reward).gainCharge(8);
 				case RANDOM:
 					if (Dungeon.hero.hasBrokenSeal) {
 						reward = new BrokenSeal().upgrade().identify(false);
@@ -118,6 +122,10 @@ public class VaultMirror extends NPC {
 					} else if (Dungeon.hero.hasSacredBook) {
 						reward = new HolyTome().upgrade(8).identify(false);
 						((HolyTome) reward).directCharge(8);
+						break;
+					} else if (Dungeon.hero.hasDruidAcorn) {
+						reward = new DruidAcorn().upgrade(8).identify(false);
+						((DruidAcorn) reward).gainCharge(8);
 						break;
 					}
 			}

@@ -863,7 +863,7 @@ public class Hero extends Char {
 				|| Dungeon.level.map[pos] == Terrain.FURROWED_GRASS)) {
 			Talent.EnduringBondCooldown cooldown = buff(Talent.EnduringBondCooldown.class);
 			if (cooldown != null) {
-				cooldown.spendOnGrass(timeSpent);
+				cooldown.spendOnGrass(-timeSpent);
 			}
 		}
 	}
